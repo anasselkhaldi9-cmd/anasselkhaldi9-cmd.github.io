@@ -88,10 +88,11 @@ if(audioCtx.state==='suspended'){audioCtx.resume();}
 let o=audioCtx.createOscillator();
 let g=audioCtx.createGain();
 o.connect(g);g.connect(audioCtx.destination);
-o.frequency.value=800;
-g.gain.value=0.5;
+o.frequency.value=300;
+g.gain.setValueAtTime(0.08,audioCtx.currentTime);
+g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.07);
 o.start();
-o.stop(audioCtx.currentTime+0.15);
+o.stop(audioCtx.currentTime+0.07);
 }
 document.addEventListener('click',beep);
 </script></body></html>
