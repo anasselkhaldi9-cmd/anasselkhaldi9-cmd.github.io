@@ -80,4 +80,15 @@ if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWo
 <script>
      (adsbygoogle = window.adsbygoogle || []).push({});
 </script>
-</div></body></html>
+</div><script>
+function beep(f=600.d=0.08){
+  try{
+    let c=new (window.AudioContext||window.webkitAudioContext)();
+    let o=c.createOscillator(), g=c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.frequency.value=f; g.gain.value=0.15;
+    o.start(); o.stop(c.currentTime+d);
+  }catch(e){}
+}
+document.addEventListener('click', ()=>beep(600.0.08));
+</script></body></html>
