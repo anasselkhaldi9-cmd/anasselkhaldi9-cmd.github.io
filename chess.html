@@ -81,16 +81,18 @@ if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWo
      (adsbygoogle = window.adsbygoogle || []).push({});
 </script>
 </div><script>
-function beep(f=600.d=0.08){
-  try{
-    let c=new (window.AudioContext||window.webkitAudioContext)();
-    let o=c.createOscillator(), g=c.createGain();
-    o.connect(g); g.connect(c.destination);
-    o.frequency.value=f; g.gain.value=0.15;
-    o.start(); o.stop(c.currentTime+d);
-  }catch(e){}
+let audioCtx=null;
+function beep(){
+if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();}
+if(audioCtx.state==='suspended'){audioCtx.resume();}
+let o=audioCtx.createOscillator();
+let g=audioCtx.createGain();
+o.connect(g);g.connect(audioCtx.destination);
+o.frequency.value=800;
+g.gain.value=0.5;
+o.start();
+o.stop(audioCtx.currentTime+0.15);
 }
-function unlock(){ beep(600,0.08); }
-document.addEventListener('click', unlock);
-document.addEventListener('touchstart', unlock);
-</script></body></html>
+document.addEventListener('touchstart',beep);
+document.addEventListener('click',beep);
+<script></body></html>
