@@ -93,10 +93,26 @@ function setLang(l){
     document.getElementById('w-btn').innerText='▶ Play';
   }
 }
+let audioCtx=null;
+function playSound(freq,dur){
+  if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();}
+  if(audioCtx.state==='suspended'){audioCtx.resume();}
+  let o=audioCtx.createOscillator();
+  let g=audioCtx.createGain();
+  o.connect(g);g.connect(audioCtx.destination);
+  o.frequency.value=freq;
+  g.gain.value=0.4;
+  o.start();
+  o.stop(audioCtx.currentTime+dur);
+}
+function soundStart(){ playSound(900,0.2); }
+function soundMove(){ playSound(600,0.1); }
+function soundBack(){ playSound(400,0.15); }
 function startGame(){
+  soundStart();
   document.getElementById('welcome').style.display='none';
 }
-</script><div style="position:fixed; bottom:0; left:0; width:100%; text-align:center; background:#fff; z-index:9999; padding:5px 0;">
+document.addEventListener('click', soundMove);</script><div style="position:fixed; bottom:0; left:0; width:100%; text-align:center; background:#fff; z-index:9999; padding:5px 0;">
 <ins class="adsbygoogle"
      style="display:inline-block;width:320px;height:50px"
      data-ad-client="ca-app-pub-6136047968788537"
@@ -105,18 +121,5 @@ function startGame(){
      (adsbygoogle = window.adsbygoogle || []).push({});
 </script>
 </div><script>
-let audioCtx=null;
-function beep(){
-if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();}
-if(audioCtx.state==='suspended'){audioCtx.resume();}
-let o=audioCtx.createOscillator();
-let g=audioCtx.createGain();
-o.connect(g);g.connect(audioCtx.destination);
-o.frequency.value=300;
-g.gain.setValueAtTime(0.08,audioCtx.currentTime);
-g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.07);
-o.start();
-o.stop(audioCtx.currentTime+0.07);
-}
-document.addEventListener('click',beep);
+
 </script></body></html>
