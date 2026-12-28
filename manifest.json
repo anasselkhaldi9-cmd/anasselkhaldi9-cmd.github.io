@@ -7,17 +7,7 @@
   "theme_color": "#ec4899",
   "description": "لعبة شطرنج اونلاين من Anass Elkhaldi",
   "icons": [
-    {
-      "src": "IMG-20261228-WA0032.webp",
-      "sizes": "512x512",
-      "type": "image/webp",
-      "purpose": "any"
-    },
-    {
-      "src": "IMG-20261228-WA0032.webp",
-      "sizes": "192x192",
-      "type": "image/webp",
-      "purpose": "any"
-    }
+    { "src": "launchericon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "launchericon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
   ]
 }
