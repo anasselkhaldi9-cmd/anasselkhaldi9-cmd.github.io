@@ -72,7 +72,31 @@ try{const d=JSON.parse(localStorage.chess);H=d.H;$("o").value=d.o;last=d.last}ca
 draw();think();
 if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js");
 </script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-app-pub-6136047968788537" crossorigin="anonymous"></script>
-<div style="position:fixed; bottom:0; left:0; width:100%; text-align:center; background:#fff; z-index:9999; padding:5px 0;">
+<div id="welcome" style="position:fixed;inset:0;background:#0f172a;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;text-align:center;padding:20px">
+  <h1 id="w-title" style="font-size:40px;margin:10px">♟️ شطرنج</h1>
+  <p id="w-sub" style="opacity:.8">العب ضد صديقك أو ضد الكمبيوتر</p>
+  <div style="display:flex;gap:10px;margin:20px">
+    <button onclick="setLang('ar')" style="padding:10px 20px;border-radius:20px;border:none;background:#22c55e;color:white;font-weight:bold">العربية</button>
+    <button onclick="setLang('en')" style="padding:10px 20px;border-radius:20px;border:none;background:white;color:black;font-weight:bold">English</button>
+  </div>
+  <button onclick="startGame()" id="w-btn" style="padding:15px 40px;font-size:22px;border:none;border-radius:30px;background:#eab308;font-weight:bold;cursor:pointer">▶ إبدأ اللعب</button>
+</div>
+<script>
+function setLang(l){
+  if(l==='ar'){
+    document.getElementById('w-title').innerText='♟️ شطرنج';
+    document.getElementById('w-sub').innerText='العب ضد صديقك أو ضد الكمبيوتر';
+    document.getElementById('w-btn').innerText='▶ إبدأ اللعب';
+  } else {
+    document.getElementById('w-title').innerText='♟️ Chess';
+    document.getElementById('w-sub').innerText='Play against a friend or computer';
+    document.getElementById('w-btn').innerText='▶ Play';
+  }
+}
+function startGame(){
+  document.getElementById('welcome').style.display='none';
+}
+</script><div style="position:fixed; bottom:0; left:0; width:100%; text-align:center; background:#fff; z-index:9999; padding:5px 0;">
 <ins class="adsbygoogle"
      style="display:inline-block;width:320px;height:50px"
      data-ad-client="ca-app-pub-6136047968788537"
