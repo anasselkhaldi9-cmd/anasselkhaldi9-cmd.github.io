@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.anasselkhaldi9_cmd.twa",
+      "sha256_cert_fingerprints": [
+        "ED:74:3A:66:C3:29:E7:BE:9C:14:10:8C:A6:86:B8:86:82:74:9C:BE:C1:E0:F7:2D:16:88:D1:DE:8D:DA:33:8D"
+      ]
+    }
+  }
+]
