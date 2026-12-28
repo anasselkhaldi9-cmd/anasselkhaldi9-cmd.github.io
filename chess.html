@@ -90,5 +90,7 @@ function beep(f=600.d=0.08){
     o.start(); o.stop(c.currentTime+d);
   }catch(e){}
 }
-document.addEventListener('click', ()=>beep(600.0.08));
+function unlock(){ beep(600,0.08); }
+document.addEventListener('click', unlock);
+document.addEventListener('touchstart', unlock);
 </script></body></html>
