@@ -60,7 +60,7 @@ e.ariaLabel="abcdefgh"[i&7]+(8-(i>>3))+" "+p;if(p)e.innerHTML=svg(p);e.onclick=(
 $("s").textContent=r||(s.t>0?"دور الأبيض":"دور الأكحل")+(chk?"، كش!":"");
 try{localStorage.chess=JSON.stringify({H,o:$("o").value,last})}catch(e){}}
 const bot=()=>lvl()&&S().t<0&&!result();
-function move(m){H.push(play(S(),m));last=m;sel=-1;$("p").style.display="none";draw();think()}
+function move(m){let cap=S.b[m.t]&&S.b[m.t]!="0";let ns=Play(S,m);H.push(ns);if(cap)soundCapture();else soundMove();if(isCheck(ns,ns.t))setTimeout(soundCheck,200);last=m;sel=1;"1"==S.t?S.t="0":S.t="1";if("1"==S.t)setTimeout(()=>{if(S.t=="1"&&!bot)return;sel=-1;if(S.t=="1"&&bot)sel=1;draw();think();},0);else draw();}
 function think(){clearTimeout(timer);if(bot())timer=setTimeout(()=>move(best(S(),lvl())),300)}
 function tap(i){if(bot()||result())return;const ms=legal(S()).filter(m=>m.f==sel&&m.to==i);$("p").style.display="none";
 if(ms.length>1){$("p").innerHTML="";$("p").style.display="block";for(const m of ms){const e=document.createElement("button");e.innerHTML=svg(S().t>0?m.pr.toUpperCase():m.pr);e.onclick=()=>move(m);$("p").append(e)}}
@@ -106,14 +106,14 @@ function playSound(freq,dur){
   o.stop(audioCtx.currentTime+dur);
 }
 function soundStart(){ playSound(900,0.2); }
-function soundMove(){ playSound(600,0.1); }
+function soundMove(){ playSound(600,0.08); }
+function soundCapture(){ playSound(200,0.2); setTimeout(()=>playSound(350,0.1),60); }
+function soundCheck(){ playSound(1100,0.15); setTimeout(()=>playSound(1100,0.15),180); }
 function soundBack(){ playSound(400,0.15); }
 function startGame(){
   soundStart();
   document.getElementById('welcome').style.display='none';
 }
-let b = document.getElementById('board') || document.querySelector('table') || document.body;
-b.addEventListener('click', soundMove);</script><div style="position:fixed; bottom:0; left:0; width:100%; text-align:center; background:#fff; z-index:9999; padding:5px 0;">
 <ins class="adsbygoogle"
      style="display:inline-block;width:320px;height:50px"
      data-ad-client="ca-app-pub-6136047968788537"
