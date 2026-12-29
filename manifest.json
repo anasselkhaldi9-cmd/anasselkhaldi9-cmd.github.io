@@ -1,10 +1,10 @@
 {
   "name": "Anass Chess",
   "short_name": "Anass Chess",
-  "start_url": "/chess.html",
+  "start_url": "/",
   "display": "standalone",
-  "background_color": "#1a1a1a",
-  "theme_color": "#ec4899",
+  "background_color": "#17464a",
+  "theme_color": "#17464a",
   "description": "لعبة شطرنج اونلاين من Anass Elkhaldi",
   "icons": [
     { "src": "launchericon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
