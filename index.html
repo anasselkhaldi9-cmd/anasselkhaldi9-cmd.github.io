@@ -201,8 +201,7 @@ $("et").textContent=m;$("ag").textContent=t[3];show("end")};
 $("ag").onclick=()=>{show("end",false);reset()};$("cl").onclick=()=>show("end",false);
 // menu
 $("mt").after($("mp"));
-const pv=document.createElement("div");pv.id="pv";init().b.forEach((p,i)=>{const c=document.createElement("i");if(((i>>3)+i)%2)c.className="d";if(p)c.innerHTML=svg(p);pv.append(c)});$("mp").after(pv);
-const lv=document.createElement("div");lv.id="lv";pv.after(lv);
+const lv=document.createElement("div");lv.id="lv";$("mp").after(lv);
 const xb=document.createElement("button"),tb=document.createElement("button");xb.className=tb.className="a";lv.after(xb,tb);
 function paint(){const t=X[lang];lv.innerHTML="";["1","2","3","4","0"].forEach((v,i)=>{const b=document.createElement("button");b.className="a"+($("o").value==v?" on":"");b.textContent=t[7][i];b.onclick=()=>{$("o").value=v;reset();paint()};lv.append(b)});xb.textContent="❌⭕ XO";tb.textContent="🏆 "+t[4]}
 document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",paint));
