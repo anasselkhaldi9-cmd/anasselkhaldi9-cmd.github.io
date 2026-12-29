@@ -60,7 +60,7 @@ e.ariaLabel="abcdefgh"[i&7]+(8-(i>>3))+" "+p;if(p)e.innerHTML=svg(p);e.onclick=(
 $("s").textContent=r||(s.t>0?"دور الأبيض":"دور الأكحل")+(chk?"، كش!":"");
 try{localStorage.chess=JSON.stringify({H,o:$("o").value,last})}catch(e){}}
 const bot=()=>lvl()&&S().t<0&&!result();
-function move(m){try{let cap=S.b[m.t]&&S.b[m.t]!="0";let ns=Play(S,m);H.push(ns);if(cap)soundCapture();else soundMove();try{if(isCheck(ns,ns.t))setTimeout(soundCheck,200);}catch(e){}last=m;sel=1;"1"==S.t?S.t="0":S.t="1";if("1"==S.t)setTimeout(()=>{if(S.t=="1"&&!bot)return;sel=-1;if(S.t=="1"&&bot)sel=1;draw();think();},0);else draw();}catch(e){H.push(Play(S,m));last=m;sel=1;draw();}}
+function move(m){H.push(Play(S,m));last=m;sel=1;"1"==S.t?S.t="0":S.t="1";if("1"==S.t)setTimeout(()=>{if(S.t=="1"&&!bot)return;sel=-1;if(S.t=="1"&&bot)sel=1;draw();think();},0);else draw();}
 function think(){clearTimeout(timer);if(bot())timer=setTimeout(()=>move(best(S(),lvl())),300)}
 function tap(i){if(bot()||result())return;const ms=legal(S()).filter(m=>m.f==sel&&m.to==i);$("p").style.display="none";
 if(ms.length>1){$("p").innerHTML="";$("p").style.display="block";for(const m of ms){const e=document.createElement("button");e.innerHTML=svg(S().t>0?m.pr.toUpperCase():m.pr);e.onclick=()=>move(m);$("p").append(e)}}
