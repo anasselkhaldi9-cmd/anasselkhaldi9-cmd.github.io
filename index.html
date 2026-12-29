@@ -74,16 +74,6 @@ draw();think();
 if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js");
 </script><div><select id="tm" aria-label="الوقت"><option value="0">بلا وقت</option><option value="60">1 دقيقة</option><option value="300">5 دقايق</option><option value="600">10 دقايق</option></select><button class="a" id="sh">شارك النتيجة</button></div>
 <div id="ck" style="font-size:1.2rem"></div><div id="st"></div>
-<details style="text-align:start;max-width:520px;margin:12px auto;line-height:1.8"><summary>تعلم الشطرنج</summary>
-<p><b>الملك:</b> خانة وحدة فأي اتجاه. إلا تحاصر وما قدرش يهرب، هذا كش مات.</p>
-<p><b>الملكة:</b> مستقيم ولا مايل، قد ما بغات.</p>
-<p><b>القلعة:</b> مستقيم، أفقي ولا عمودي.</p>
-<p><b>الفيل:</b> مايل فقط.</p>
-<p><b>الحصان:</b> على شكل L، ويقدر ينقز فوق القطع.</p>
-<p><b>الجندي:</b> خانة لقدام (جوج فالأول)، وكياكل بالمايل.</p>
-<p><b>التبييت:</b> الملك كيتحرك جوج خانات جهة القلعة، وهي كتنقز حداه. خاصهم ما تحركوش، الطريق خاوية، والملك ما فكش وما يدوزش من خانة مهددة.</p>
-<p><b>الأكل بالتجاوز:</b> إلا جندي الخصم تحرك جوج خانات وجا حدا جنديك، تقدر تاكلو فالدور الموالي فقط.</p>
-<p><b>الترقية:</b> الجندي اللي وصل للآخر كيولي ملكة، قلعة، فيل ولا حصان.</p></details>
 <script>
 let T={},flag="",ac,prev=Date.now(),done=false,W={w:0,l:0,d:0};
 try{W=JSON.parse(localStorage.score)||W}catch(e){}
@@ -93,11 +83,70 @@ result=()=>flag||R0();
 const clock=()=>{const f=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");$("ck").textContent=+$("tm").value?"الأبيض "+f(T[1])+" | الأكحل "+f(T[-1]):""};
 const score=()=>$("st").textContent="ضد الهاتف: ربحتي "+W.w+"، خسرتي "+W.l+"، تعادل "+W.d;
 function finish(){const r=result();if(!r||done)return;done=true;beep(900,.5);if(lvl()){W[r.startsWith("تعادل")?"d":r.includes("الأبيض")?"w":"l"]++;try{localStorage.score=JSON.stringify(W)}catch(e){}score()}}
-move=m=>{const n=S().b.filter(x=>x).length;M0(m);const s=S();if(check(s,s.t))beep(1000,.25);else if(s.b.filter(x=>x).length<n)beep(250,.15);else beep(600);finish()};
+move=m=>{const n=S().b.filter(x=>x).length;M0(m);const s=S();if(check(s,s.t))sfx("check");else if(s.b.filter(x=>x).length<n)sfx("capture");else sfx("move");finish()};
 tap=i=>{const bad=sel>=0&&i!=sel&&col(S().b[i])!=S().t&&!legal(S()).some(m=>m.f==sel&&m.to==i)&&!bot()&&!result();T0(i);if(bad){$("s").textContent="حركة ممنوعة";beep(150,.2)}};
 function fresh(){T={1:+$("tm").value,"-1":+$("tm").value};flag="";done=false;clock()}
 reset=()=>{fresh();X0()};$("n").onclick=reset;$("tm").onchange=reset;
-setInterval(()=>{const now=Date.now(),dt=(now-prev)/1000;prev=now;if(!+$("tm").value||H.length<2||result()||document.hidden)return;const t=S().t;T[t]=Math.max(0,T[t]-dt);clock();if(!T[t]){flag="سالا الوقت! ربح "+(t>0?"الأكحل":"الأبيض");clearTimeout(timer);draw();finish()}},200);
-$("sh").onclick=()=>{const text="شطرنج: "+(result()||"أجي تلعب معايا")+" "+location.origin;if(navigator.share)navigator.share({text}).catch(()=>{});else navigator.clipboard.writeText(text)};
+setInterval(()=>{const now=Date.now(),dt=(now-prev)/1000;prev=now;if(!+$("tm").value||H.length<2||result()||document.hidden||$("menu").style.display!="none")return;const t=S().t;T[t]=Math.max(0,T[t]-dt);clock();if(!T[t]){flag="سالا الوقت! ربح "+(t>0?"الأكحل":"الأبيض");clearTimeout(timer);draw();finish()}},200);
+$("sh").onclick=()=>{const text=L[lang].t+": "+(result()?$("s").textContent:L[lang].p)+" "+location.origin;if(navigator.share)navigator.share({text}).catch(()=>{});else navigator.clipboard.writeText(text)};
 fresh();done=!!result();score();
-</script></body></html>
+</script><style>#menu{position:fixed;inset:0;overflow:auto;background:#17464a;z-index:9;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}#menu .a{display:block;width:min(100%,320px);margin:10px auto}#menu .lg .a{display:inline-block;width:auto}#menu .on{background:#ffd66b}#rules{display:none;text-align:start;max-width:520px;margin:auto;line-height:1.8}</style>
+<div id="menu"><h1 id="mt">شطرنج</h1><div class="lg" dir="ltr"><button class="a" data-l="ar">العربية</button><button class="a" data-l="en">English</button><button class="a" data-l="es">Español</button></div>
+<button class="a" id="mr"></button><div id="rules"></div><button class="a" id="mp"></button></div>
+<button class="a" id="back"></button>
+<script>
+const L={ar:{t:"شطرنج",r:"تعرف على قواعد الشطرنج",p:"ابدأ اللعب",b:"القائمة",rules:[["الملك","خانة وحدة فأي اتجاه. إلا كان مهدد وما قدرش يهرب ولا يتحمى، هذا كش مات."],["الملكة","مستقيم ولا مايل، قد ما بغات."],["القلعة","مستقيم، أفقي ولا عمودي."],["الفيل","مايل فقط."],["الحصان","على شكل L، ويقدر ينقز فوق القطع."],["الجندي","خانة لقدام (جوج فالأول إلا بغيتي)، وكياكل بالمايل."],["التبييت","الملك كيتحرك جوج خانات جهة القلعة، وهي كتنقز حداه. خاصهم ما تحركوش، الطريق خاوية، والملك ما يكونش فكش وما يدوزش من خانة مهددة."],["الأكل بالتجاوز","إلا جندي الخصم تحرك جوج خانات وجا حدا جنديك، تقدر تاكلو فالدور الموالي فقط."],["الترقية","الجندي اللي وصل للآخر كيولي ملكة، قلعة، فيل ولا حصان."]]},
+en:{t:"Chess",r:"Learn the rules",p:"Start game",b:"Menu",rules:[["King","One square in any direction. If it is attacked and cannot escape or be protected, it is checkmate."],["Queen","Straight or diagonal, any distance."],["Rook","Straight lines, horizontal or vertical."],["Bishop","Diagonals only."],["Knight","In an L shape, and it can jump over pieces."],["Pawn","One square forward (optionally two on its first move). Captures diagonally."],["Castling","The king moves two squares toward a rook, which jumps to its other side. Neither has moved, the path is empty, and the king is not in check and does not cross an attacked square."],["En passant","If an enemy pawn moves two squares and lands beside your pawn, you may capture it on the next turn only."],["Promotion","A pawn reaching the last row becomes a queen, rook, bishop or knight."]]},
+es:{t:"Ajedrez",r:"Aprende las reglas",p:"Empezar a jugar",b:"Menú",rules:[["Rey","Una casilla en cualquier dirección. Si está atacado y no puede escapar ni protegerse, es jaque mate."],["Dama","En línea recta o diagonal, cualquier distancia."],["Torre","En línea recta, horizontal o vertical."],["Alfil","Solo en diagonal."],["Caballo","En forma de L, y puede saltar sobre las piezas."],["Peón","Una casilla hacia delante (o dos en su primer movimiento). Captura en diagonal."],["Enroque","El rey se mueve dos casillas hacia una torre, que salta a su otro lado. Ninguno se ha movido, el camino está libre y el rey no está en jaque ni cruza una casilla atacada."],["Captura al paso","Si un peón rival avanza dos casillas y queda junto a tu peón, puedes capturarlo solo en el turno siguiente."],["Coronación","Un peón que llega a la última fila se convierte en dama, torre, alfil o caballo."]]}};
+// Arabic | English | Spanish
+const W2=`كش مات! ربح |Checkmate! Winner: |¡Jaque mate! Gana: 
+سالا الوقت! ربح |Time is up! Winner: |¡Se acabó el tiempo! Gana: 
+تعادل: ما بقات حتى حركة|Draw: no legal moves|Tablas: no hay jugadas
+ضد الهاتف: ربحتي |vs phone: wins |contra el móvil: ganadas 
+، خسرتي |, losses |, perdidas 
+، تعادل |, draws |, tablas 
+دور الأبيض|White's turn|Turno de las blancas
+دور الأكحل|Black's turn|Turno de las negras
+، كش!|, check!|, ¡jaque!
+حركة ممنوعة|Illegal move|Jugada no válida
+ضد الهاتف: ساهل|vs phone: easy|Móvil: fácil
+ضد الهاتف: متوسط|vs phone: medium|Móvil: medio
+ضد الهاتف: صعيب|vs phone: hard|Móvil: difícil
+جوج لاعبين|Two players|Dos jugadores
+لعبة جديدة|New game|Nueva partida
+رجع حركة|Undo|Deshacer
+بلا وقت|No clock|Sin reloj
+1 دقيقة|1 minute|1 minuto
+5 دقايق|5 minutes|5 minutos
+10 دقايق|10 minutes|10 minutos
+شارك النتيجة|Share result|Compartir
+الأبيض|White|Blancas
+الأكحل|Black|Negras
+تعادل|Draw|Tablas
+شطرنج|Chess|Ajedrez`.split("\n").map(x=>x.split("|"));
+let lang="ar";try{lang=localStorage.lang||"ar"}catch(e){}
+const nodes=[...document.querySelectorAll("body>h1,#s,#ck,#st,#o option,#tm option,#n,#u,#sh")],src=new Map,out=new Map;
+function tr(){for(const n of nodes){const v=n.textContent;if(v!==out.get(n))src.set(n,v);let t=src.get(n);const i={ar:0,en:1,es:2}[lang];if(i)for(const w of W2)t=t.split(w[0]).join(w[i]);out.set(n,t);if(v!==t)n.textContent=t}}
+function setLang(l){lang=L[l]?l:"ar";try{localStorage.lang=lang}catch(e){}const d=L[lang];document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";document.title=d.t;$("mt").textContent=d.t;$("mr").textContent=d.r;$("mp").textContent=d.p;$("back").textContent=d.b;$("rules").innerHTML=d.rules.map(([a,b])=>`<p><b>${a}:</b> ${b}</p>`).join("");document.querySelectorAll("[data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l==lang));tr()}
+const mo=new MutationObserver(tr);nodes.forEach(n=>mo.observe(n,{childList:true}));
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+$("mr").onclick=()=>$("rules").style.display=$("rules").style.display=="block"?"none":"block";
+$("mp").onclick=()=>$("menu").style.display="none";
+$("back").onclick=()=>$("menu").style.display="block";
+setLang(lang);
+</script>
+<button id="mute" class="a" style="position:fixed;top:calc(6px + env(safe-area-inset-top));left:6px;z-index:10" aria-label="sound">🔊</button>
+<script>
+let snd=true;try{snd=localStorage.snd!=="0"}catch(e){}
+function note(f,t,d,type="sine",v=.15,end){const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(end)o.frequency.exponentialRampToValueAtTime(end,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}
+function sfx(k){if(!snd)return;try{ac=ac||new AudioContext();ac.resume();
+if(k=="click")note(900,0,.05,"triangle",.1);
+if(k=="move")note(220,0,.09,"triangle",.35,110);
+if(k=="capture"){note(320,0,.08,"square",.2,90);note(150,.07,.14,"triangle",.4,60)}
+if(k=="check"){note(880,0,.14,"square",.12);note(1175,.16,.25,"square",.12)}}catch(e){}}
+const tune=[262,330,392,523,392,330,294,349,440,587,440,349];let step=0;
+setInterval(()=>{if(!snd||!ac||ac.state!="running"||document.hidden||$("menu").style.display=="none")return;const f=tune[step++%tune.length];note(f,0,.7,"sine",.05);if(step%6==1)note(f/2,0,2,"sine",.04)},380);
+document.addEventListener("click",e=>{const b=e.target.closest("button,summary");if(!b)return;if(b.id=="mute"){snd=!snd;try{localStorage.snd=snd?"1":"0"}catch(x){}b.textContent=snd?"🔊":"🔇"}if(!b.closest("#b"))sfx("click");else{try{ac=ac||new AudioContext();ac.resume()}catch(x){}}},true);
+$("mute").textContent=snd?"🔊":"🔇";
+</script>
+</body></html>
