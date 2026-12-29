@@ -187,7 +187,7 @@ select,.a,#menu .on,#p button{background:linear-gradient(#f3d77a,#c49a2c);color:
 const X={ar:["انتصرتي! 🎉","خسرتي، عاود جرب","تعادل","العب مرة أخرى","أفضل اللاعبين","شنو سميتك؟","مازال ما ربح حد",["سهل","متوسط","صعيب","المستوى الأسطوري","جوج لاعبين"]],
 en:["You won! 🎉","You lost, try again","Draw","Play again","Top players","Your name?","No wins yet",["Easy","Medium","Hard","Legendary level","Two players"]],
 es:["¡Ganaste! 🎉","Perdiste, inténtalo","Tablas","Jugar otra vez","Mejores jugadores","¿Tu nombre?","Aún sin victorias",["Fácil","Medio","Difícil","Nivel legendario","Dos jugadores"]]};
-L.ar.p="العب دابا";L.en.p="Play now";L.es.p="Jugar ya";
+L.ar.p="العب الآن";L.en.p="Play now";L.es.p="Jugar ya";
 const show=(id,on=true)=>$(id).style.display=on?"block":"none",load=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}},keep=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 let top5=load("top",{}),me=load("me","");
 function applause(){if(!snd)return;try{ac=ac||new AudioContext();ac.resume();const n=ac.sampleRate*.03,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;
