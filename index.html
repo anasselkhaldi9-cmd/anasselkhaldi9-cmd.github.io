@@ -91,7 +91,7 @@ setInterval(()=>{const now=Date.now(),dt=(now-prev)/1000;prev=now;if(!+$("tm").v
 $("sh").onclick=()=>{const text=L[lang].t+": "+(result()?$("s").textContent:L[lang].p)+" "+location.origin;if(navigator.share)navigator.share({text}).catch(()=>{});else navigator.clipboard.writeText(text)};
 fresh();done=!!result();score();
 </script><style>#menu{position:fixed;inset:0;overflow:auto;background:#17464a;z-index:9;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}#menu .a{display:block;width:min(100%,320px);margin:10px auto}#menu .lg .a{display:inline-block;width:auto}#menu .on{background:#ffd66b}#rules{display:none;text-align:start;max-width:520px;margin:auto;line-height:1.8}</style>
-<div id="menu"><svg id="logo" viewBox="0 0 120 120" style="width:130px;height:130px;margin:36px auto 0" role="img" aria-label="Chess"><defs><clipPath id="lc"><circle cx="60" cy="60" r="56"/></clipPath></defs><g clip-path="url(#lc)"><rect width="120" height="120" fill="#75c7f0"/><path d="M24 0h24v120H24zM72 0h24v120H72z" fill="#fff"/></g><circle cx="60" cy="60" r="56" fill="none" stroke="#ffd66b" stroke-width="5"/></svg>
+<div id="menu"><svg id="logo" viewBox="0 0 120 120" style="width:130px;height:130px;margin:36px auto 0" role="img" aria-label="Chess"><circle cx="60" cy="60" r="56" fill="#c1272d" stroke="#006233" stroke-width="7"/><path d="M60 13 87.6 98 15.3 45.5h89.4L32.4 98Z" fill="none" stroke="#006233" stroke-width="4" stroke-linejoin="round"/></svg>
 <h1 id="mt">شطرنج</h1><div class="lg" dir="ltr"><button class="a" data-l="ar">العربية</button><button class="a" data-l="en">English</button><button class="a" data-l="es">Español</button></div>
 <button class="a" id="mr"></button><div id="rules"></div><button class="a" id="mp"></button></div>
 <button class="a" id="back"></button>
@@ -135,7 +135,7 @@ $("mr").onclick=()=>$("rules").style.display=$("rules").style.display=="block"?"
 $("mp").onclick=()=>$("menu").style.display="none";
 $("back").onclick=()=>$("menu").style.display="block";
 setLang(lang);
-{const i=document.createElementNS("http://www.w3.org/2000/svg","path");i.setAttribute("d",G.n[0]);i.setAttribute("transform","translate(60 60) scale(.046) translate(-918 750)");i.setAttribute("fill","#0d2e31");i.setAttribute("stroke","#fff");i.setAttribute("stroke-width","60");i.setAttribute("paint-order","stroke");$("logo").append(i)}
+{const i=document.createElementNS("http://www.w3.org/2000/svg","path");i.setAttribute("d",G.n[0]);i.setAttribute("transform","translate(60 60) scale(.046) translate(-918 750)");i.setAttribute("fill","#f2c14e");i.setAttribute("stroke","#5c3d00");i.setAttribute("stroke-width","70");i.setAttribute("paint-order","stroke");$("logo").append(i)}
 </script>
 <button id="mute" class="a" style="position:fixed;top:calc(6px + env(safe-area-inset-top));left:6px;z-index:10" aria-label="sound">🔊</button>
 <script>
