@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17464a">
+<title>شطرنج</title><link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17464a;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:calc(12px + env(safe-area-inset-top)) 8px calc(12px + env(safe-area-inset-bottom))}
+h1{margin:4px}#s{min-height:1.6em;font-size:1.15rem;color:#ffd66b}
+#b{direction:ltr;display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,70vh,520px);margin:8px auto;border:6px solid #0d2e31;border-radius:8px}
+#b button{aspect-ratio:1;border:0;padding:4%;background:#f1e4c6;position:relative;min-width:0}
+#b button.d{background:#6f9a8d}#b button.l{box-shadow:inset 0 0 0 99px #ffd66b77}#b button.c{background:#e06c5c}
+#b button.m::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#0d2e31aa}#b button.m.f::after{inset:4%;background:none;border:3px solid #c0392b}
+svg{width:100%;height:100%;display:block}.w{fill:#fff;stroke:#222;stroke-width:40}.k{fill:#222;stroke:#fff;stroke-width:20}
+select,.a{font:inherit;padding:10px 14px;margin:4px;border:0;border-radius:8px;background:#f1e4c6;color:#17464a}
+#p{display:none;width:min(100%,360px);margin:auto}#p button{width:25%;aspect-ratio:1;background:#f1e4c6;border:1px solid #17464a}
+</style></head><body>
+<h1>شطرنج</h1><div id="s" aria-live="polite"></div><div id="b"></div><div id="p"></div>
+<select id="o" aria-label="نوع اللعب"><option value="1">ضد الهاتف: ساهل</option><option value="2" selected>ضد الهاتف: متوسط</option><option value="3">ضد الهاتف: صعيب</option><option value="0">جوج لاعبين</option></select>
+<button class="a" id="n">لعبة جديدة</button><button class="a" id="u">رجع حركة</button>
+<script>
+const G={"k": ["M848 -967Q849 -970 851 -973Q816 -1016 765 -1044Q691 -1085 613.0 -1085.0Q535 -1085 461.5 -1044.5Q388 -1004 346.0 -929.5Q304 -855 304 -775Q304 -694 345.0 -621.0Q386 -548 460 -508Q482 -494 505 -486H848ZM989 -486H1331Q1355 -494 1377 -508Q1451 -548 1491.5 -621.0Q1532 -694 1532 -775Q1532 -855 1490.5 -929.5Q1449 -1004 1375.5 -1044.5Q1302 -1085 1223 -1085Q1146 -1085 1072 -1044Q1020 -1016 986 -973Q988 -970 989 -967ZM540 -383V-80H1297V-383ZM458 0V-383Q416 -396 378 -418Q309 -472 255.0 -570.0Q201 -668 201 -775Q201 -883 256.0 -981.5Q311 -1080 410.0 -1133.0Q509 -1186 613 -1186Q693 -1186 769 -1155V-1157Q769 -1193 787.0 -1224.5Q805 -1256 837 -1274Q850 -1281 866 -1285V-1339H758V-1409H866V-1496H971V-1409H1079V-1339H971V-1285Q987 -1281 1000 -1274Q1031 -1256 1049.5 -1224.5Q1068 -1193 1068 -1157V-1155Q1144 -1186 1223 -1186Q1327 -1186 1426.0 -1133.0Q1525 -1080 1580.0 -981.5Q1635 -883 1635 -775Q1635 -668 1581.0 -570.0Q1527 -472 1459 -418Q1420 -396 1379 -383V0ZM825 -1149Q825 -1124 837.5 -1102.5Q850 -1081 872.5 -1068.5Q895 -1056 918 -1056Q942 -1056 964.5 -1068.5Q987 -1081 999.0 -1102.5Q1011 -1124 1011 -1149Q1011 -1173 999.0 -1195.5Q987 -1218 964.5 -1229.5Q942 -1241 918 -1241Q895 -1241 872.5 -1229.5Q850 -1218 837.5 -1195.5Q825 -1173 825 -1149ZM1245 -331V-131H592V-331ZM798 -537H518Q500 -544 483 -556Q422 -589 389.0 -649.5Q356 -710 356 -777Q356 -843 390.0 -904.5Q424 -966 483.5 -999.5Q543 -1033 607 -1033Q669 -1033 730 -1000Q771 -977 800 -941Q798 -938 798 -936ZM1039 -936Q1039 -938 1037 -941Q1066 -977 1107 -1000Q1168 -1033 1229 -1033Q1294 -1033 1353.5 -999.5Q1413 -966 1447.0 -904.5Q1481 -843 1481 -777Q1481 -710 1448.0 -649.5Q1415 -589 1354 -556Q1336 -544 1318 -537H1039Z", "68.0 -1600 1700 1750"], "q": ["M333 -1019Q238 -1021 226 -1116Q226 -1144 240.5 -1169.5Q255 -1195 282.0 -1209.0Q309 -1223 338 -1223Q366 -1223 393.0 -1209.0Q420 -1195 434.0 -1169.5Q448 -1144 448 -1116Q444 -1052 387 -1030L626 -524L574 -1226Q491 -1226 473 -1319Q473 -1347 487.5 -1372.0Q502 -1397 528.5 -1411.0Q555 -1425 586 -1425Q614 -1425 640.5 -1411.0Q667 -1397 681.5 -1372.0Q696 -1347 696 -1319Q694 -1274 648 -1240L837 -492L880 -1312Q813 -1342 811 -1390Q811 -1418 826.0 -1444.0Q841 -1470 867.5 -1483.0Q894 -1496 921 -1496Q950 -1496 976.5 -1483.0Q1003 -1470 1018.0 -1444.0Q1033 -1418 1033 -1390Q1030 -1336 963 -1312L1001 -490L1186 -1230Q1140 -1277 1140 -1319Q1140 -1346 1154.5 -1371.5Q1169 -1397 1196.0 -1411.0Q1223 -1425 1250 -1425Q1280 -1425 1307.0 -1411.0Q1334 -1397 1348.5 -1371.5Q1363 -1346 1363 -1319Q1352 -1234 1266 -1218L1174 -524L1431 -1039Q1388 -1073 1388 -1116Q1388 -1144 1402.5 -1169.5Q1417 -1195 1443.5 -1208.5Q1470 -1222 1498 -1222Q1528 -1222 1554.5 -1208.5Q1581 -1195 1595.5 -1169.5Q1610 -1144 1610 -1116Q1597 -1022 1498 -1022L1338 -559V0H477V-559ZM1281 -356V-434H554V-356ZM1281 -58V-137H554V-58Z", "68.0 -1600 1700 1750"], "r": ["M1238 -1156V-1250H598V-1156ZM1312 -179V-290H524V-179ZM776 -1494H1053V-1339H1224V-1494H1494V-1332H1379V-1188L1287 -1038V-453L1379 -304V-161H1494V2H341V-161H456V-304L549 -456H550V-1037H549L456 -1188V-1332H341V-1494H606V-1339H776ZM1439 -54V-109H397V-54Z", "67.5 -1600 1700 1750"], "b": ["M684 -514Q684 -574 716 -627Q724 -644 735 -658Q675 -696 639 -759Q598 -831 597 -911V-915Q598 -995 639 -1068Q682 -1143 760 -1185Q788 -1199 818 -1209Q792 -1227 775 -1256Q753 -1295 753 -1336Q753 -1379 775.5 -1416.5Q798 -1454 837.0 -1475.0Q876 -1496 918 -1496Q959 -1496 998.0 -1475.0Q1037 -1454 1059.5 -1416.5Q1082 -1379 1082 -1336Q1082 -1295 1061 -1256Q1045 -1227 1019 -1208Q1047 -1199 1076 -1185Q1153 -1143 1197 -1068Q1239 -995 1240 -915V-911Q1239 -831 1197 -759Q1160 -697 1102 -659Q1113 -644 1121 -627Q1152 -574 1152 -514Q1152 -456 1120 -402L1398 0H438L709 -404Q684 -457 684 -514ZM977 -738V-862H1149V-970H977V-1094H859V-970H687V-862H859V-738Z", "68.0 -1600 1700 1750"], "n": ["M790 -1254Q827 -1277 827 -1316Q827 -1341 812.0 -1369.5Q797 -1398 797 -1420Q797 -1466 855 -1496Q940 -1415 947.5 -1370.5Q955 -1326 955 -1313Q955 -1266 921 -1254H925Q925 -1253 923 -1253Q1459 -913 1504 0H534Q521 -56 521 -114Q521 -274 723.5 -415.5Q926 -557 926 -670Q926 -678 925 -685Q859 -518 742 -518H732Q642 -372 539 -372Q535 -372 532 -372L580 -476L473 -396Q359 -424 332 -507Q420 -736 420 -926Q420 -953 418 -979Q466 -1088 565 -1192Q568 -1202 568 -1211Q568 -1239 545.5 -1252.0Q523 -1265 523 -1300Q523 -1337 543 -1403Q647 -1376 703 -1254ZM533 -999V-983Q537 -953 545 -953H566Q635 -953 635 -1002Q635 -1036 678 -1084H672Q576 -1084 539 -1020ZM424 -549V-525Q424 -496 452 -496H462Q534 -511 534 -564L527 -598Q465 -598 424 -549ZM922 -1174 974 -1085Q1349 -816 1355 -52H1432Q1387 -902 922 -1174Z", "68.0 -1600 1700 1750"], "p": ["M315 1Q304 -56 304 -114Q304 -274 386.5 -420.5Q469 -567 615 -645Q653 -666 693 -681Q663 -710 642 -748Q600 -823 600 -905Q600 -988 642.5 -1063.5Q685 -1139 762 -1181Q789 -1195 818 -1205Q792 -1224 777 -1253Q754 -1292 754.0 -1334.0Q754 -1376 776.0 -1414.5Q798 -1453 837.0 -1474.0Q876 -1495 917 -1495Q957 -1495 996.0 -1474.0Q1035 -1453 1057.5 -1414.5Q1080 -1376 1080.0 -1334.0Q1080 -1292 1059 -1253Q1042 -1224 1017 -1204Q1044 -1195 1074 -1181Q1149 -1139 1192.0 -1063.5Q1235 -988 1235 -905Q1235 -823 1194 -748Q1172 -710 1142 -681Q1180 -665 1218 -645Q1365 -567 1448.0 -420.5Q1531 -274 1531 -114Q1531 -56 1519 1Z", "67.5 -1600 1700 1750"]},$=i=>document.getElementById(i),V={p:100,n:320,b:330,r:500,q:900,k:0};
+const N=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],D=[[1,1],[1,-1],[-1,1],[-1,-1]],O=[[1,0],[-1,0],[0,1],[0,-1]],A=D.concat(O);
+const start=()=>({b:[..."rnbqkbnr","pppppppp",...Array(32).fill(""),..."PPPPPPPP",..."RNBQKBNR"].join(",").split(",").join("")&&null,t:1,c:"KQkq",e:-1,h:0});
+function init(){const s=start();s.b=[];"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR".replace(/\//g,"").split("").forEach(x=>{if(x>0)for(let i=0;i<x;i++)s.b.push("");else s.b.push(x)});return s}
+const col=p=>p?(p<"a"?1:-1):0,on=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+function att(b,sq,by){const r=sq>>3,c=sq&7,is=(y,x,t)=>on(y,x)&&col(b[y*8+x])==by&&t.includes(b[y*8+x].toLowerCase());
+if(is(r+by,c-1,"p")||is(r+by,c+1,"p"))return true;
+if(N.some(([y,x])=>is(r+y,c+x,"n"))||A.some(([y,x])=>is(r+y,c+x,"k")))return true;
+return A.some(([y,x],i)=>{let a=r+y,z=c+x;while(on(a,z)){if(b[a*8+z])return is(a,z,i<4?"bq":"rq");a+=y;z+=x}return false})}
+const check=(s,side)=>att(s.b,s.b.indexOf(side>0?"K":"k"),-side);
+function pseudo(s){const b=s.b,t=s.t,m=[],add=(f,to,x)=>m.push({f,to,...x});
+for(let f=0;f<64;f++){if(col(b[f])!=t)continue;const p=b[f].toLowerCase(),r=f>>3,c=f&7;
+if(p=="p"){const y=r-t,P=(to,x)=>{if(to>>3==0||to>>3==7)for(const q of "qrbn")add(f,to,{pr:q});else add(f,to,x)};
+if(!b[y*8+c]){P(y*8+c);if(r==(t>0?6:1)&&!b[(y-t)*8+c])add(f,(y-t)*8+c,{dbl:y*8+c})}
+for(const x of [c-1,c+1])if(on(y,x)){const to=y*8+x;if(col(b[to])==-t)P(to);else if(to==s.e)add(f,to,{ep:r*8+x})}}
+else{const slide="brq".includes(p);for(const [y,x] of p=="n"?N:p=="b"?D:p=="r"?O:A){let a=r+y,z=c+x;while(on(a,z)){const to=a*8+z;if(col(b[to])==t)break;add(f,to);if(b[to]||!slide)break;a+=y;z+=x}}
+if(p=="k"){const h=t>0?56:0;if(f==h+4&&!att(b,f,-t)){
+if(s.c.includes(t>0?"K":"k")&&!b[h+5]&&!b[h+6]&&!att(b,h+5,-t))add(f,h+6,{rk:[h+7,h+5]});
+if(s.c.includes(t>0?"Q":"q")&&!b[h+1]&&!b[h+2]&&!b[h+3]&&!att(b,h+3,-t))add(f,h+2,{rk:[h,h+3]})}}}}
+return m}
+function play(s,m){const b=s.b.slice();let p=b[m.f];const h=(p.toLowerCase()=="p"||b[m.to])?0:s.h+1;b[m.f]="";if(m.pr)p=s.t>0?m.pr.toUpperCase():m.pr;b[m.to]=p;
+if(m.ep!=null)b[m.ep]="";if(m.rk){b[m.rk[1]]=b[m.rk[0]];b[m.rk[0]]=""}
+let c=s.c;for(const [q,k] of [[60,"KQ"],[4,"kq"],[63,"K"],[56,"Q"],[7,"k"],[0,"q"]])if(m.f==q||m.to==q)for(const x of k)c=c.replace(x,"");
+return{b,t:-s.t,c,e:m.dbl??-1,h}}
+const legal=s=>pseudo(s).filter(m=>!check(play(s,m),s.t));
+function evalB(s){let v=0;s.b.forEach((p,i)=>{if(!p)return;const k=p.toLowerCase(),w=col(p),r=i>>3,c=i&7,mid=7-Math.abs(r-3.5)-Math.abs(c-3.5);
+v+=w*(V[k]+(k=="p"?(w>0?6-r:r-1)*8+mid*2:k=="k"?-mid*5:k=="n"||k=="b"?mid*8:mid*2))});return v*s.t}
+function search(s,d,a,z){if(d<=0){const st=evalB(s);if(st>=z||d<-3)return st;a=Math.max(a,st)}
+let m=pseudo(s);if(d<=0)m=m.filter(x=>s.b[x.to]);
+m.sort((x,y)=>(V[(s.b[y.to]||"k").toLowerCase()])-(V[(s.b[x.to]||"k").toLowerCase()]));let any=false;
+for(const x of m){const n=play(s,x);if(check(n,s.t))continue;any=true;const v=-search(n,d-1,-z,-a);if(v>=z)return v;a=Math.max(a,v)}
+if(!any&&d>0)return check(s,s.t)?-99999-d:0;return a}
+function best(s,d){let bv=-1e9,bm;for(const m of legal(s).sort(()=>Math.random()-.5)){const v=-search(play(s,m),d-1,-1e9,-bv+(d==1?30:0))+(d==1?Math.random()*60:0);if(v>bv){bv=v;bm=m}}return bm}
+let H=[init()],sel=-1,last=null,timer;
+const S=()=>H[H.length-1],lvl=()=>+$("o").value,svg=p=>`<svg viewBox="${G[p.toLowerCase()][1]}"><path class="${col(p)>0?"w":"k"}" d="${G[p.toLowerCase()][0]}"/></svg>`;
+function result(){const s=S();if(!legal(s).length)return check(s,s.t)?"كش مات! ربح "+(s.t>0?"الأكحل":"الأبيض"):"تعادل: ما بقات حتى حركة";
+const key=x=>x.b.join()+x.t+x.c+x.e,rest=s.b.filter(p=>p&&p.toLowerCase()!="k");
+if(s.h>=100||H.filter(x=>key(x)==key(s)).length>=3||!rest.length||rest.length==1&&"nbNB".includes(rest[0]))return"تعادل";return""}
+function draw(){const s=S(),ms=sel<0?[]:legal(s).filter(m=>m.f==sel),chk=check(s,s.t),r=result();$("b").innerHTML="";
+s.b.forEach((p,i)=>{const e=document.createElement("button");e.className=[((i>>3)+i)%2?"d":"",i==sel||last&&(i==last.f||i==last.to)?"l":"",ms.some(m=>m.to==i)?"m":"",p?"f":"",chk&&p==(s.t>0?"K":"k")?"c":""].join(" ");
+e.ariaLabel="abcdefgh"[i&7]+(8-(i>>3))+" "+p;if(p)e.innerHTML=svg(p);e.onclick=()=>tap(i);$("b").append(e)});
+$("s").textContent=r||(s.t>0?"دور الأبيض":"دور الأكحل")+(chk?"، كش!":"");
+try{localStorage.chess=JSON.stringify({H,o:$("o").value,last})}catch(e){}}
+const bot=()=>lvl()&&S().t<0&&!result();
+function move(m){H.push(play(S(),m));last=m;sel=-1;$("p").style.display="none";draw();think()}
+function think(){clearTimeout(timer);if(bot())timer=setTimeout(()=>move(best(S(),lvl())),300)}
+function tap(i){if(bot()||result())return;const ms=legal(S()).filter(m=>m.f==sel&&m.to==i);$("p").style.display="none";
+if(ms.length>1){$("p").innerHTML="";$("p").style.display="block";for(const m of ms){const e=document.createElement("button");e.innerHTML=svg(S().t>0?m.pr.toUpperCase():m.pr);e.onclick=()=>move(m);$("p").append(e)}}
+else if(ms.length)move(ms[0]);else{sel=col(S().b[i])==S().t?i:-1;draw()}}
+function reset(){clearTimeout(timer);H=[init()];sel=-1;last=null;$("p").style.display="none";draw()}
+$("n").onclick=reset;$("o").onchange=()=>{draw();think()};
+$("u").onclick=()=>{clearTimeout(timer);if(H.length>1)H.pop();if(lvl()&&S().t<0&&H.length>1)H.pop();sel=-1;last=null;$("p").style.display="none";draw();think()};
+try{const d=JSON.parse(localStorage.chess);H=d.H;$("o").value=d.o;last=d.last}catch(e){}
+draw();think();
+if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js");
+</script><div><select id="tm" aria-label="الوقت"><option value="0">بلا وقت</option><option value="60">1 دقيقة</option><option value="300">5 دقايق</option><option value="600">10 دقايق</option></select><button class="a" id="sh">شارك النتيجة</button></div>
+<div id="ck" style="font-size:1.2rem"></div><div id="st"></div>
+<details style="text-align:start;max-width:520px;margin:12px auto;line-height:1.8"><summary>تعلم الشطرنج</summary>
+<p><b>الملك:</b> خانة وحدة فأي اتجاه. إلا تحاصر وما قدرش يهرب، هذا كش مات.</p>
+<p><b>الملكة:</b> مستقيم ولا مايل، قد ما بغات.</p>
+<p><b>القلعة:</b> مستقيم، أفقي ولا عمودي.</p>
+<p><b>الفيل:</b> مايل فقط.</p>
+<p><b>الحصان:</b> على شكل L، ويقدر ينقز فوق القطع.</p>
+<p><b>الجندي:</b> خانة لقدام (جوج فالأول)، وكياكل بالمايل.</p>
+<p><b>التبييت:</b> الملك كيتحرك جوج خانات جهة القلعة، وهي كتنقز حداه. خاصهم ما تحركوش، الطريق خاوية، والملك ما فكش وما يدوزش من خانة مهددة.</p>
+<p><b>الأكل بالتجاوز:</b> إلا جندي الخصم تحرك جوج خانات وجا حدا جنديك، تقدر تاكلو فالدور الموالي فقط.</p>
+<p><b>الترقية:</b> الجندي اللي وصل للآخر كيولي ملكة، قلعة، فيل ولا حصان.</p></details>
+<script>
+let T={},flag="",ac,prev=Date.now(),done=false,W={w:0,l:0,d:0};
+try{W=JSON.parse(localStorage.score)||W}catch(e){}
+function beep(f=600,d=.08){try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=f;g.gain.value=.15;o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const R0=result,M0=move,T0=tap,X0=reset;
+result=()=>flag||R0();
+const clock=()=>{const f=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");$("ck").textContent=+$("tm").value?"الأبيض "+f(T[1])+" | الأكحل "+f(T[-1]):""};
+const score=()=>$("st").textContent="ضد الهاتف: ربحتي "+W.w+"، خسرتي "+W.l+"، تعادل "+W.d;
+function finish(){const r=result();if(!r||done)return;done=true;beep(900,.5);if(lvl()){W[r.startsWith("تعادل")?"d":r.includes("الأبيض")?"w":"l"]++;try{localStorage.score=JSON.stringify(W)}catch(e){}score()}}
+move=m=>{const n=S().b.filter(x=>x).length;M0(m);const s=S();if(check(s,s.t))beep(1000,.25);else if(s.b.filter(x=>x).length<n)beep(250,.15);else beep(600);finish()};
+tap=i=>{const bad=sel>=0&&i!=sel&&col(S().b[i])!=S().t&&!legal(S()).some(m=>m.f==sel&&m.to==i)&&!bot()&&!result();T0(i);if(bad){$("s").textContent="حركة ممنوعة";beep(150,.2)}};
+function fresh(){T={1:+$("tm").value,"-1":+$("tm").value};flag="";done=false;clock()}
+reset=()=>{fresh();X0()};$("n").onclick=reset;$("tm").onchange=reset;
+setInterval(()=>{const now=Date.now(),dt=(now-prev)/1000;prev=now;if(!+$("tm").value||H.length<2||result()||document.hidden)return;const t=S().t;T[t]=Math.max(0,T[t]-dt);clock();if(!T[t]){flag="سالا الوقت! ربح "+(t>0?"الأكحل":"الأبيض");clearTimeout(timer);draw();finish()}},200);
+$("sh").onclick=()=>{const text="شطرنج: "+(result()||"أجي تلعب معايا")+" "+location.origin;if(navigator.share)navigator.share({text}).catch(()=>{});else navigator.clipboard.writeText(text)};
+fresh();done=!!result();score();
+</script></body></html>
