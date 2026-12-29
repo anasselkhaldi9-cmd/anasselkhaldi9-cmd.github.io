@@ -60,7 +60,7 @@ e.ariaLabel="abcdefgh"[i&7]+(8-(i>>3))+" "+p;if(p)e.innerHTML=svg(p);e.onclick=(
 $("s").textContent=r||(s.t>0?"دور الأبيض":"دور الأكحل")+(chk?"، كش!":"");
 try{localStorage.chess=JSON.stringify({H,o:$("o").value,last})}catch(e){}}
 const bot=()=>lvl()&&S().t<0&&!result();
-function move(m){H.push(Play(S,m));last=m;sel=1;"1"==S.t?S.t="0":S.t="1";if("1"==S.t)setTimeout(()=>{if(S.t=="1"&&!bot)return;sel=-1;if(S.t=="1"&&bot)sel=1;draw();think();},0);else draw();}
+function move(m){H.push(play(S(),m));last=m;sel=-1;$("p").style.display="none";draw();think()}
 function think(){clearTimeout(timer);if(bot())timer=setTimeout(()=>move(best(S(),lvl())),300)}
 function tap(i){if(bot()||result())return;const ms=legal(S()).filter(m=>m.f==sel&&m.to==i);$("p").style.display="none";
 if(ms.length>1){$("p").innerHTML="";$("p").style.display="block";for(const m of ms){const e=document.createElement("button");e.innerHTML=svg(S().t>0?m.pr.toUpperCase():m.pr);e.onclick=()=>move(m);$("p").append(e)}}
@@ -72,48 +72,7 @@ try{const d=JSON.parse(localStorage.chess);H=d.H;$("o").value=d.o;last=d.last}ca
 draw();think();
 if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js");
 </script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-app-pub-6136047968788537" crossorigin="anonymous"></script>
-<div id="welcome" style="position:fixed;inset:0;background:#0f172a;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;text-align:center;padding:20px">
-  <h1 id="w-title" style="font-size:40px;margin:10px">♟️ شطرنج</h1>
-  <p id="w-sub" style="opacity:.8">العب ضد صديقك أو ضد الكمبيوتر</p>
-  <div style="display:flex;gap:10px;margin:20px">
-    <button onclick="setLang('ar')" style="padding:10px 20px;border-radius:20px;border:none;background:#22c55e;color:white;font-weight:bold">العربية</button>
-    <button onclick="setLang('en')" style="padding:10px 20px;border-radius:20px;border:none;background:white;color:black;font-weight:bold">English</button>
-  </div>
-  <button onclick="startGame()" id="w-btn" style="padding:15px 40px;font-size:22px;border:none;border-radius:30px;background:#eab308;font-weight:bold;cursor:pointer">▶ إبدأ اللعب</button>
-</div>
-<script>
-function setLang(l){
-  if(l==='ar'){
-    document.getElementById('w-title').innerText='♟️ شطرنج';
-    document.getElementById('w-sub').innerText='العب ضد صديقك أو ضد الكمبيوتر';
-    document.getElementById('w-btn').innerText='▶ إبدأ اللعب';
-  } else {
-    document.getElementById('w-title').innerText='♟️ Chess';
-    document.getElementById('w-sub').innerText='Play against a friend or computer';
-    document.getElementById('w-btn').innerText='▶ Play';
-  }
-}
-let audioCtx=null;
-function playSound(freq,dur){
-  if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();}
-  if(audioCtx.state==='suspended'){audioCtx.resume();}
-  let o=audioCtx.createOscillator();
-  let g=audioCtx.createGain();
-  o.connect(g);g.connect(audioCtx.destination);
-  o.frequency.value=freq;
-  g.gain.value=0.15;
-  o.start();
-  o.stop(audioCtx.currentTime+dur);
-}
-function soundStart(){ playSound(900,0.2); }
-function soundMove(){ playSound(600,0.08); }
-function soundCapture(){ playSound(200,0.2); setTimeout(()=>playSound(350,0.1),60); }
-function soundCheck(){ playSound(1100,0.15); setTimeout(()=>playSound(1100,0.15),180); }
-function soundBack(){ playSound(400,0.15); }
-function startGame(){
-  soundStart();
-  document.getElementById('welcome').style.display='none';
-}
+<div style="position:fixed; bottom:0; left:0; width:100%; text-align:center; background:#fff; z-index:9999; padding:5px 0;">
 <ins class="adsbygoogle"
      style="display:inline-block;width:320px;height:50px"
      data-ad-client="ca-app-pub-6136047968788537"
@@ -122,5 +81,14 @@ function startGame(){
      (adsbygoogle = window.adsbygoogle || []).push({});
 </script>
 </div><script>
-
+function beep(f=600.d=0.08){
+  try{
+    let c=new (window.AudioContext||window.webkitAudioContext)();
+    let o=c.createOscillator(), g=c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.frequency.value=f; g.gain.value=0.15;
+    o.start(); o.stop(c.currentTime+d);
+  }catch(e){}
+}
+document.addEventListener('click', ()=>beep(600.0.08));
 </script></body></html>
