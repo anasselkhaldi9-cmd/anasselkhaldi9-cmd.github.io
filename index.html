@@ -308,4 +308,45 @@ document.getElementById("b").after(bar);
 window.PZ=PZ;
 })();
 </script>
+<script>
+(()=>{
+const CFG={apiKey:"AIzaSyAAk99xNgPufjuCSNYoyjLKnk7ZBXK8mtc",authDomain:"anass-chess.firebaseapp.com",projectId:"anass-chess",storageBucket:"anass-chess.firebasestorage.app",messagingSenderId:"478262632175",appId:"1:478262632175:web:0a0093c80561c902ea051a"};
+const el=(t,css,txt)=>{const e=document.createElement(t);e.style.cssText=css||"";if(txt)e.textContent=txt;return e};
+const BT="padding:10px 16px;margin:4px;border:0;border-radius:10px;background:#e6c158;color:#111;font:700 16px sans-serif";
+const btn=(t,f)=>{const x=el("button",BT,t);x.type="button";x.onclick=f;return x};
+const box=el("div","display:none;position:fixed;inset:0;z-index:10001;background:#0b0b0b;color:#fff;overflow:auto;padding:24px 12px;text-align:center");document.body.append(box);
+let db,uid,stop=null;
+const close=()=>{if(stop)stop();stop=null;box.style.display="none"};
+const open=t=>{if(stop)stop();stop=null;box.innerHTML="";box.style.display="block";box.append(btn("✕",close),el("h2","",t));const m=el("p","font-size:18px");box.append(m);return m};
+const script=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(Error("خاصك الكونيكسيون"))};document.head.append(s)});
+async function connect(){if(uid)return;const v="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+if(!window.firebase)await script(v+"app-compat.js");await script(v+"auth-compat.js");await script(v+"firestore-compat.js");
+if(!firebase.apps.length)firebase.initializeApp(CFG);uid=(await firebase.auth().signInAnonymously()).user.uid;db=firebase.firestore()}
+const myName=()=>{let n="";try{n=localStorage.oname||""}catch(e){}if(!n){n=(prompt("سميتك:")||"لاعب").slice(0,20);try{localStorage.oname=n}catch(e){}}return n};
+const guard=async(msg,f)=>{try{msg.textContent="كنتصل...";await connect();msg.textContent="";await f()}catch(e){msg.textContent="⚠️ "+e.message}};
+function menu(){const m=open("🌍 أونلاين");const inp=el("input","padding:10px;font-size:18px;width:130px;text-align:center");inp.placeholder="الكود";inp.inputMode="numeric";
+box.append(btn("➕ صاوب ماتش",()=>guard(m,async()=>{const code=String(Math.floor(100000+Math.random()*900000));await db.collection("rooms").doc(code).set({w:uid,b:"",m:[],r:""});game(code)})),el("p","","ولا دخل بالكود ديال صاحبك:"),inp,
+btn("دخول",()=>guard(m,async()=>{const code=inp.value.trim();if(!code)return;const ref=db.collection("rooms").doc(code),d=(await ref.get()).data();if(!d)throw Error("الكود غالط");
+if(d.w!=uid&&d.b!=uid){if(d.b)throw Error("الماتش عامر");await ref.update({b:uid})}game(code)})))}
+function game(code){const msg=open("الكود: "+code),g=el("div","direction:ltr;display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,460px);margin:auto");let d,s,from=-1,over=false;const ref=db.collection("rooms").doc(code);
+const giveUp=btn("🏳️ استسلام",()=>{if(d&&d.b&&!over&&confirm("متأكد؟"))ref.update({r:uid}).catch(e=>msg.textContent="⚠️ "+e.message)});box.append(g,giveUp);
+const show=()=>{const me=d.w==uid?1:-1;g.innerHTML="";for(let k=0;k<64;k++){const i=me>0?k:63-k,p=s.b[i];
+const c=el("button",`aspect-ratio:1;border:0;padding:4%;min-width:0;background:${i==from?"#ffd66b":((i>>3)+i)%2?"#6f9a8d":"#f1e4c6"}`);
+if(p){c.innerHTML=svg(p);const v=c.firstChild;v.style.cssText="width:100%;height:100%";v.firstChild.style.cssText=col(p)>0?"fill:#fff;stroke:#222;stroke-width:40":"fill:#111"}
+c.onclick=()=>{if(over||!d.b||s.t!=me)return;if(col(p)==me){from=i;show();return}const l=legal(s).filter(m=>m.f==from&&m.to==i);from=-1;if(!l.length){show();return}
+const x=l[0];ref.update({m:[...d.m,x.f+"-"+x.to+"-"+(x.pr?"q":"")]}).catch(e=>msg.textContent="⚠️ "+e.message)};g.append(c)}};
+async function award(){let done="";try{done=localStorage["won"+code]}catch(e){}if(done)return;
+const r=db.collection("scores").doc(uid),o=(await r.get()).data();await r.set({name:myName(),pts:((o&&o.pts)||0)+3});try{localStorage["won"+code]=1}catch(e){}}
+stop=ref.onSnapshot(snap=>{d=snap.data();if(!d)return;s=init();for(const t of d.m){const [f,to,pr]=t.split("-"),x=legal(s).find(m=>m.f==+f&&m.to==+to&&(!pr||m.pr==pr));if(!x)break;s=play(s,x)}
+const me=d.w==uid?1:-1,none=!legal(s).length,mate=none&&check(s,s.t);over=!!d.r||none;from=-1;show();
+const won=d.r?d.r!=uid:mate&&s.t!=me;
+msg.textContent=!d.b?"صيفط الكود لصاحبك، كنتسناو...":over?(won?"🎉 ربحتي! +3":d.r||mate?"خسرتي":"تعادل"):s.t==me?"دورك":"دور الخصم";
+if(over&&won)award().catch(e=>msg.textContent="⚠️ "+e.message)},e=>msg.textContent="⚠️ "+e.message)}
+function rank(){const m=open("🏆 الترتيب العالمي");guard(m,async()=>{const q=await db.collection("scores").orderBy("pts","desc").limit(20).get();let i=0;
+q.forEach(x=>{const v=x.data();box.append(el("p","font-size:18px",`${++i}. ${v.name} — ${v.pts}`))});if(!i)m.textContent="مازال ما ربح حتى واحد"})}
+const bar=el("div","display:flex;flex-wrap:wrap;justify-content:center");
+bar.append(btn("📴 أوفلاين",()=>{close();document.getElementById("menu").style.display="none"}),btn("🌍 أونلاين",menu),btn("🏆 الترتيب العالمي",rank));
+document.getElementById("b").before(bar);
+})();
+</script>
 </body></html>
