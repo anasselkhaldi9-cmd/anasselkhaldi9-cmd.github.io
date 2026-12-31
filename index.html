@@ -109,7 +109,7 @@ fresh();done=!!result();score();
 </script><style>#menu{position:fixed;inset:0;overflow:auto;background:#17464a;z-index:9;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}#menu .a{display:block;width:min(100%,320px);margin:10px auto}#menu .lg .a{display:inline-block;width:auto}#menu .on{background:#ffd66b}#rules{display:none;text-align:start;max-width:520px;margin:auto;line-height:1.8}</style>
 <div id="menu"><svg id="logo" viewBox="0 0 120 120" style="width:130px;height:130px;margin:36px auto 0" role="img" aria-label="Chess"><circle cx="60" cy="60" r="56" fill="#c1272d" stroke="#006233" stroke-width="7"/><path d="M60 13 87.6 98 15.3 45.5h89.4L32.4 98Z" fill="none" stroke="#006233" stroke-width="4" stroke-linejoin="round"/></svg>
 <h1 id="mt">شطرنج</h1><div class="lg" dir="ltr"><button class="a" data-l="ar">العربية</button><button class="a" data-l="en">English</button><button class="a" data-l="es">Español</button></div>
-<button class="a" id="mr"></button><div id="rules"></div><button class="a" id="mp"></button></div>
+<button class="a" id="mr" style="display:none!important"></button><div id="rules"></div><button class="a" id="mp"></button></div>
 <button class="a" id="back"></button>
 <script>
 const L={ar:{t:"شطرنج",r:"تعرف على قواعد الشطرنج",p:"ابدأ اللعب",b:"القائمة",rules:[["الملك","مربع واحد في أي اتجاه. إذا كان مهددا ولا يستطيع الهروب أو الاحتماء، فهذا كش مات."],["الملكة","في خط مستقيم أو قطري، لأي مسافة."],["القلعة","في خط مستقيم، أفقيا أو عموديا."],["الفيل","قطريا فقط."],["الحصان","على شكل حرف L، ويمكنه القفز فوق القطع."],["الجندي","مربع إلى الأمام (أو مربعان في أول حركة)، ويأكل قطريا."],["التبييت","يتحرك الملك مربعين نحو القلعة، فتقفز القلعة إلى جانبه. يشترط ألا يكونا قد تحركا، وأن يكون الطريق خاليا، وألا يكون الملك في وضع كش أو يمر بمربع مهدد."],["الأكل بالتجاوز","إذا تحرك جندي الخصم مربعين ووقف بجانب جنديك، يمكنك أكله في الدور التالي فقط."],["الترقية","الجندي الذي يصل إلى آخر الرقعة يتحول إلى ملكة أو قلعة أو فيل أو حصان."]]},
@@ -206,7 +206,7 @@ $("ag").onclick=()=>{show("end",false);reset()};$("cl").onclick=()=>show("end",f
 // menu
 $("mt").after($("mp"));
 const lv=document.createElement("div");lv.id="lv";$("mp").after(lv);
-const xb=document.createElement("button"),tb=document.createElement("button");xb.className=tb.className="a";lv.after(xb,tb);
+const xb=document.createElement("button"),tb=document.createElement("button");xb.className=tb.className="a";lv.after(xb);
 function paint(){const t=X[lang];lv.innerHTML="";["1","2","3","4","0"].forEach((v,i)=>{const b=document.createElement("button");b.className="a"+($("o").value==v?" on":"");b.textContent=t[7][i];b.onclick=()=>{$("o").value=v;reset();paint()};lv.append(b)});xb.textContent="❌⭕ XO";tb.textContent="🏆 "+t[4]}
 document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",paint));
 $("o").addEventListener("change",paint);
