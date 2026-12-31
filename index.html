@@ -160,7 +160,9 @@ setLang(lang);
 let snd=true;try{snd=localStorage.snd!=="0"}catch(e){}
 function note(f,t,d,type="sine",v=.15,end){const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(end)o.frequency.exponentialRampToValueAtTime(end,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}
 function sfx(k){if(!snd)return;try{ac=ac||new AudioContext();ac.resume();
-if(k=="click")note(900,0,.05,"triangle",.1);
+if(k=="click"){note(190,0,.06,"triangle",.18,100);note(900,0,.015,"triangle",.04,500)}
+if(k=="hover")note(1500,0,.02,"sine",.025);
+if(k=="play"){note(190,0,.11,"triangle",.65,80);note(1300,0,.025,"square",.07,500);[392,523,659].forEach((f,i)=>note(f,.16+i*.1,.2,"sine",.12))}
 const wood=(t,v=.5)=>{note(190,t,.07,"triangle",v,90);note(1300,t,.02,"square",v*.12,500)},seq=(l,d,type="triangle",v=.25)=>l.forEach((f,i)=>note(f,i*d,d*1.6,type,v));
 if(k=="move")wood(0);
 if(k=="capture"){wood(0,.7);wood(.11,.55)}
@@ -172,8 +174,9 @@ if(k=="start")seq([392,523,659],.09);
 if(k=="promote")seq([659,880,1175,1760],.07,"sine");
 if(k=="bad")note(150,0,.22,"sawtooth",.18,110);
 if(k=="tick")note(1800,0,.03,"square",.08)}catch(e){}}
-document.addEventListener("click",e=>{const b=e.target.closest("button,summary");if(!b)return;if(b.id=="mute"){snd=!snd;try{localStorage.snd=snd?"1":"0"}catch(x){}b.textContent=snd?"🔊":"🔇"}if(!b.closest("#b"))sfx("click");else{try{ac=ac||new AudioContext();ac.resume()}catch(x){}}},true);
+document.addEventListener("click",e=>{const b=e.target.closest("button,summary");if(!b)return;if(b.id=="mute"){snd=!snd;try{localStorage.snd=snd?"1":"0"}catch(x){}b.textContent=snd?"🔊":"🔇"}if(!b.closest("#b"))sfx(b.id=="mp"?"play":"click");else{try{ac=ac||new AudioContext();ac.resume()}catch(x){}}},true);
 $("mute").textContent=snd?"🔊":"🔇";
+document.addEventListener("pointerover",e=>{if(e.pointerType!="mouse"||!ac)return;const b=e.target.closest("#menu button");if(b&&!b.contains(e.relatedTarget))sfx("hover")});
 </script>
 <style>
 body,#menu{background:#0b0b0b;color:#f5e7bd}h1,#s,#ck{color:#e3bd4f}
