@@ -12,6 +12,16 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m','r'])
           && request.resource.data.m.size() <= resource.data.m.size() + 1));
     }
+    match /rooms/{id}/chat/{msg} {
+      allow read: if request.auth != null && request.auth.uid in
+        [get(/databases/$(database)/documents/rooms/$(id)).data.w, get(/databases/$(database)/documents/rooms/$(id)).data.b];
+      allow create: if request.auth != null && request.auth.uid in
+        [get(/databases/$(database)/documents/rooms/$(id)).data.w, get(/databases/$(database)/documents/rooms/$(id)).data.b]
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.keys().hasOnly(['by','text','at'])
+        && request.resource.data.text is string && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 400;
+    }
     match /scores/{uid} {
       allow read: if request.auth != null;
       allow create: if request.auth.uid == uid && request.resource.data.pts == 3
