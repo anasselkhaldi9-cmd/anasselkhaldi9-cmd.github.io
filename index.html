@@ -356,11 +356,36 @@ unqueue=()=>db.runTransaction(async t=>{const w=(await t.get(q)).data();if(w&&w.
 function menu(){leave();const m=open(tx("🌍 أونلاين","🌍 Online","🌍 En línea"));const inp=el("input","padding:10px;font-size:18px;width:130px;text-align:center");inp.placeholder=tx("الرمز","Code","Código");inp.inputMode="numeric";
 box.append(btn(tx("⚡ لعب سريع","⚡ Quick play","⚡ Partida rápida"),()=>guard(m,quick)),btn(tx("➕ إنشاء مباراة","➕ Create game","➕ Crear partida"),()=>guard(m,async()=>game(await newRoom()))),el("p","",tx("أو ادخل برمز صديقك:","Or join with your friend's code:","O entra con el código de tu amigo:")),inp,
 btn(tx("دخول","Join","Entrar"),()=>guard(m,async()=>{const code=inp.value.trim();if(code)await join(code)})))}
-function game(code){const msg=open(tx("الرمز: ","Code: ","Código: ")+code),g=el("div","direction:ltr;display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,460px);margin:auto");let d,s,from=-1,over=false;const ref=db.collection("rooms").doc(code);
+function game(code){const msg=open(tx("الرمز: ","Code: ","Código: ")+code),g=el("div","direction:ltr;display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,460px);margin:auto");let d,s,from=-1,over=false,lm=null;const ref=db.collection("rooms").doc(code);
 const giveUp=btn(tx("🏳️ استسلام","🏳️ Resign","🏳️ Rendirse"),()=>{if(d&&d.b&&!over&&confirm(tx("هل أنت متأكد؟","Are you sure?","¿Seguro?")))ref.update({r:uid}).catch(e=>msg.textContent="⚠️ "+e.message)});const invite=btn(tx("🔗 دعوة صديق","🔗 Invite a friend","🔗 Invitar a un amigo"),async()=>{const url=location.origin+location.pathname+"?room="+code,text=tx("أتحداك في الشطرنج! ","I challenge you to chess! ","¡Te reto al ajedrez! ");
 try{if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e.name=="AbortError")return}window.open("https://wa.me/?text="+encodeURIComponent(text+url),"_blank")});
 const photo=btn(tx("📸 مشاركة صورة النتيجة","📸 Share result image","📸 Compartir imagen"),()=>shareCard(tx("فزت! 🎉","I won! 🎉","¡Gané! 🎉"),tx("مباراة أونلاين","Online game","Partida en línea")));photo.style.display="none";
-box.append(g,invite,photo,giveUp);
+const moved=el("p","font-size:17px;color:#f2a33a;margin:8px;min-height:1.4em");
+const piece=c=>({k:tx("الملك","King","Rey"),q:tx("الملكة","Queen","Dama"),r:tx("القلعة","Rook","Torre"),b:tx("الفيل","Bishop","Alfil"),n:tx("الحصان","Knight","Caballo"),p:tx("الجندي","Pawn","Peón")})[c.toLowerCase()];
+const sq=i=>"\u2066"+"abcdefgh"[i&7]+(8-(i>>3))+"\u2069";
+const tell=()=>{if(!lm){moved.textContent="";return}const mine=lm.by==(d.w==uid?1:-1);
+let t=(mine?tx("حركتك: ","Your move: ","Tu jugada: "):tx("حركة الخصم: ","Opponent's move: ","Jugada del rival: "))+piece(lm.p)+tx(" من "," from "," de ")+sq(lm.f)+tx(" إلى "," to "," a ")+sq(lm.to);
+if(lm.p.toLowerCase()=="k"&&Math.abs(lm.to-lm.f)==2)t+=tx(" (تبييت)"," (castling)"," (enroque)");
+if(lm.cap)t+=tx("، وأخذ: ",", captured: ",", capturó: ")+piece(lm.cap);
+if(lm.pr)t+=tx("، وتمت الترقية إلى: ",", promoted to: ",", coronó: ")+piece(lm.pr);moved.textContent=t};
+box.append(moved,g,invite,photo,giveUp);
+// voice call (WebRTC, signalled through the room)
+const vdoc=id=>ref.collection("voice").doc(id),audio=el("audio","display:none"),vmsg=el("p","margin:4px;font-size:15px;color:#ccc");audio.autoplay=true;
+let mic=null,pc=null,peer=null,unpeer=null,at=0,done=0,busy=false;
+const hang=()=>{if(pc)pc.close();pc=null;done=0;audio.srcObject=null};
+const off=()=>{hang();if(mic){mic.getTracks().forEach(t=>t.stop());mic=null;vdoc(uid).delete().catch(()=>{})}vbtn.textContent=tx("🎙️ تشغيل المايك","🎙️ Turn mic on","🎙️ Activar micrófono");status()};
+const status=()=>{vmsg.textContent=!mic?(peer?tx("الخصم شغّل المايك. شغّل المايك لتتحدثا","Your opponent's mic is on. Turn yours on to talk","El rival activó su micrófono. Activa el tuyo para hablar"):""):!peer?tx("في انتظار أن يشغّل الخصم المايك...","Waiting for your opponent's mic...","Esperando el micrófono del rival..."):pc&&pc.connectionState=="connected"?tx("✅ المكالمة متصلة","✅ Call connected","✅ Llamada conectada"):pc&&pc.connectionState=="failed"?tx("⚠️ تعذر الاتصال الصوتي على هذه الشبكة","⚠️ Voice could not connect on this network","⚠️ No se pudo conectar el audio en esta red"):tx("جار الاتصال...","Connecting...","Conectando...")};
+const fresh=()=>{hang();const c=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});mic.getTracks().forEach(t=>c.addTrack(t,mic));c.ontrack=e=>{audio.srcObject=e.streams[0];audio.play().catch(()=>{})};c.onconnectionstatechange=status;return pc=c};
+const gather=c=>new Promise(ok=>{if(c.iceGatheringState=="complete")return ok();const t=setTimeout(ok,3000);c.addEventListener("icegatheringstatechange",()=>{if(c.iceGatheringState=="complete"){clearTimeout(t);ok()}})});
+const link=async()=>{if(!mic||!peer||busy){status();return}busy=true;try{const white=d.w==uid;
+if(white&&done!=peer.at&&!peer.sdp){const c=fresh();done=peer.at;await c.setLocalDescription(await c.createOffer());await gather(c);if(c==pc)await vdoc(uid).set({at,re:peer.at,sdp:c.localDescription.sdp})}
+else if(!white&&peer.sdp&&peer.re==at&&done!=peer.at){const c=fresh();done=peer.at;await c.setRemoteDescription({type:"offer",sdp:peer.sdp});await c.setLocalDescription(await c.createAnswer());await gather(c);if(c==pc)await vdoc(uid).set({at,re:peer.at,sdp:c.localDescription.sdp})}
+else if(white&&pc&&peer.sdp&&peer.re==at&&pc.signalingState=="have-local-offer")await pc.setRemoteDescription({type:"answer",sdp:peer.sdp})}catch(e){vmsg.textContent="⚠️ "+e.message}busy=false;status()};
+const listen=()=>{if(unpeer||!d||!d.b)return;unpeer=vdoc(d.w==uid?d.b:d.w).onSnapshot(x=>{peer=x.data()||null;if(!peer)hang();link()},()=>{})};
+const vbtn=btn("",async()=>{if(mic){off();return}if(!d||!d.b){vmsg.textContent=tx("انتظر دخول الخصم أولا","Wait for your opponent to join","Espera a que entre el rival");return}
+try{const m=await navigator.mediaDevices.getUserMedia({audio:true});if(!vbtn.isConnected){m.getTracks().forEach(t=>t.stop());return}mic=m}catch(e){vmsg.textContent=tx("⚠️ اسمح للتطبيق باستعمال المايك","⚠️ Allow the app to use the microphone","⚠️ Permite usar el micrófono");return}
+vbtn.textContent=tx("🔇 إيقاف المايك","🔇 Turn mic off","🔇 Apagar micrófono");at=Date.now();try{await vdoc(uid).set({at,re:0,sdp:""})}catch(e){off();vmsg.textContent="⚠️ "+e.message;return}link()});
+off();box.append(vbtn,vmsg,audio);addEventListener("pagehide",off);
 const chat=el("div","max-width:460px;margin:12px auto"),list=el("div","height:150px;overflow:auto;background:#1b1b1b;border-radius:10px;padding:8px;text-align:start"),row=el("div","display:flex;gap:6px;margin-top:6px"),field=el("input","flex:1;min-width:0;padding:10px;font-size:16px;border:0;border-radius:10px");
 field.maxLength=200;field.dir="auto";field.lang=lang;field.placeholder=tx("اكتب رسالة...","Write a message...","Escribe un mensaje...");
 const msgs=ref.collection("chat"),fail=e=>msg.textContent="⚠️ "+e.message;
@@ -372,20 +397,22 @@ let muted=false;const mute=btn("",()=>{muted=!muted;label()});const label=()=>{l
 chat.append(list,faces,row,mute);box.append(chat);
 const unchat=msgs.orderBy("at").limitToLast(50).onSnapshot(q=>{list.innerHTML="";q.forEach(x=>{const v=x.data(),p=el("p","margin:4px 0;overflow-wrap:anywhere;color:"+(v.by==uid?"#e6c158":"#fff"),(v.by==uid?tx("أنا","Me","Yo"):tx("الخصم","Opponent","Rival"))+": "+v.text);p.dir="auto";list.append(p)});list.scrollTop=list.scrollHeight},fail);
 const show=()=>{const me=d.w==uid?1:-1;g.innerHTML="";const ms=from<0?[]:legal(s).filter(m=>m.f==from).map(m=>m.to);for(let k=0;k<64;k++){const i=me>0?k:63-k,p=s.b[i];
-const c=el("button",`aspect-ratio:1;border:0;padding:4%;min-width:0;background:${i==from?"#ffd66b":((i>>3)+i)%2?"#6f9a8d":"#f1e4c6"}`);
+const c=el("button",`aspect-ratio:1;border:0;padding:4%;min-width:0;background:${i==from?"#ffd66b":lm&&(i==lm.f||i==lm.to)?"#f2a33a":((i>>3)+i)%2?"#6f9a8d":"#f1e4c6"}`);
 if(p){c.innerHTML=svg(p);const v=c.firstChild;v.style.cssText="width:100%;height:100%";v.firstChild.style.cssText=col(p)>0?"fill:#fff;stroke:#222;stroke-width:40":"fill:#111"}
 c.onclick=()=>{if(over||!d.b||s.t!=me)return;if(col(p)==me){from=i;show();return}const l=legal(s).filter(m=>m.f==from&&m.to==i);from=-1;if(!l.length){show();return}
 const x=l[0];ref.update({m:[...d.m,x.f+"-"+x.to+"-"+(x.pr?"q":"")]}).catch(e=>msg.textContent="⚠️ "+e.message)};if(ms.includes(i)){c.style.position="relative";c.append(el("span",p?"position:absolute;inset:4%;border:4px solid #1e7f3c;border-radius:50%;pointer-events:none":"position:absolute;inset:36%;background:#1e7f3c;border-radius:50%;pointer-events:none"))}
-g.append(c)}};
+g.append(c)}
+if(lm){const at=i=>{const k=me>0?i:63-i;return[(k&7)+.5,(k>>3)+.5]},[x1,y1]=at(lm.f),[x2,y2]=at(lm.to),n=Math.atan2(y2-y1,x2-x1),tip=a=>(x2-.35*Math.cos(n+a))+","+(y2-.35*Math.sin(n+a)),ov=el("div","position:absolute;inset:0;pointer-events:none");
+ov.innerHTML=`<svg id="trail" viewBox="0 0 8 8" width="100%" height="100%" style="display:block"><g stroke="#e8590c" fill="#e8590c" opacity=".8"><circle cx="${x1}" cy="${y1}" r=".14" stroke="none"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width=".1" stroke-dasharray=".22 .1"/><polygon stroke="none" points="${x2},${y2} ${tip(.5)} ${tip(-.5)}"/></g></svg>`;g.style.position="relative";g.append(ov)}};
 async function award(){let done="";try{done=localStorage["won"+code]}catch(e){}if(done)return;
 const r=db.collection("scores").doc(uid),o=(await r.get()).data();await r.set({name:myName(),pts:((o&&o.pts)||0)+3});try{localStorage["won"+code]=1}catch(e){}
 const k=players(0).doc(uid),p=(await k.get()).data();await k.set({name:myName(),pts:((p&&p.pts)||0)+3})}
-const unroom=ref.onSnapshot(snap=>{d=snap.data();if(!d)return;s=init();for(const t of d.m){const [f,to,pr]=t.split("-"),x=legal(s).find(m=>m.f==+f&&m.to==+to&&(!pr||m.pr==pr));if(!x)break;s=play(s,x)}
-const me=d.w==uid?1:-1,none=!legal(s).length,mate=none&&check(s,s.t);over=!!d.r||none;from=-1;show();
+const unroom=ref.onSnapshot(snap=>{d=snap.data();if(!d)return;s=init();lm=null;for(const t of d.m){const [f,to,pr]=t.split("-"),x=legal(s).find(m=>m.f==+f&&m.to==+to&&(!pr||m.pr==pr));if(!x)break;lm={f:x.f,to:x.to,p:s.b[x.f],cap:s.b[x.to]||(s.b[x.f].toLowerCase()=="p"&&(x.f&7)!=(x.to&7)?"p":""),pr:x.pr,by:s.t};s=play(s,x)}
+const me=d.w==uid?1:-1,none=!legal(s).length,mate=none&&check(s,s.t);over=!!d.r||none;from=-1;show();tell();listen();
 const won=d.r?d.r!=uid:mate&&s.t!=me;invite.style.display=d.b?"none":"";photo.style.display=over&&won?"":"none";if(d.b)unqueue=null;
 msg.textContent=!d.b?tx("أرسل الرمز لصديقك، في الانتظار...","Send the code to your friend, waiting...","Envía el código a tu amigo, esperando..."):over?(won?tx("🎉 فزت! +3","🎉 You won! +3","🎉 ¡Ganaste! +3"):d.r||mate?tx("خسرت","You lost","Perdiste"):tx("تعادل","Draw","Tablas")):s.t==me?tx("دورك","Your turn","Tu turno"):tx("دور الخصم","Opponent's turn","Turno del rival");
 if(over&&won)award().catch(e=>msg.textContent="⚠️ "+e.message)},e=>msg.textContent="⚠️ "+e.message);
-stop=()=>{unroom();unchat()}}
+stop=()=>{unroom();unchat();if(unpeer)unpeer();off();removeEventListener("pagehide",off)}}
 function rank(){const m=open(tx("🏆 الترتيب العالمي","🏆 World ranking","🏆 Clasificación mundial"));guard(m,async()=>{const q=await db.collection("scores").orderBy("pts","desc").limit(20).get();let i=0;
 q.forEach(x=>{const v=x.data();box.append(el("p","font-size:18px",`${++i}. ${v.name} — ${v.pts} · ${rankName(v.pts)}`))});if(!i)m.textContent=tx("لم يفز أحد بعد","No wins yet","Aún sin victorias")})}
 function cup(){const m=open(tx("🏅 بطولة الأسبوع","🏅 Weekly tournament","🏅 Torneo semanal"));guard(m,async()=>{const last=await players(1).orderBy("pts","desc").limit(1).get();
