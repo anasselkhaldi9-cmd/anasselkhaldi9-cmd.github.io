@@ -354,7 +354,8 @@ const found=await db.runTransaction(async t=>{const w=(await t.get(q)).data();if
 const ref=db.collection("rooms").doc(w.code),d=(await t.get(ref)).data();if(!d||d.b)return null;t.update(ref,{b:uid});t.delete(q);return w.code});
 if(found){game(found);return}
 const code=await newRoom();await q.set({code,by:uid,at:Date.now()});game(code);
-unqueue=()=>db.runTransaction(async t=>{const w=(await t.get(q)).data();if(w&&w.code==code)t.delete(q)}).catch(()=>{})}
+const beat=setInterval(()=>db.runTransaction(async t=>{const w=(await t.get(q)).data();if(w&&w.code==code)t.set(q,{code,by:uid,at:Date.now()});else clearInterval(beat)}).catch(()=>{}),30000);
+unqueue=()=>{clearInterval(beat);return db.runTransaction(async t=>{const w=(await t.get(q)).data();if(w&&w.code==code)t.delete(q)}).catch(()=>{})}}
 function menu(){leave();const m=open(tx("🌍 أونلاين","🌍 Online","🌍 En línea"));const inp=el("input","padding:10px;font-size:18px;width:130px;text-align:center");inp.placeholder=tx("الرمز","Code","Código");inp.inputMode="numeric";
 box.append(btn(tx("⚡ لعب سريع","⚡ Quick play","⚡ Partida rápida"),()=>guard(m,quick)),btn(tx("➕ إنشاء مباراة","➕ Create game","➕ Crear partida"),()=>guard(m,async()=>game(await newRoom()))),el("p","",tx("أو ادخل برمز صديقك:","Or join with your friend's code:","O entra con el código de tu amigo:")),inp,
 btn(tx("دخول","Join","Entrar"),()=>guard(m,async()=>{const code=inp.value.trim();if(code)await join(code)})))}
