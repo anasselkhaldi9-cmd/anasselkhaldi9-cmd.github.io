@@ -441,18 +441,23 @@ if(/^\d{6}$/.test(invited||"")){history.replaceState(history.state,"",location.p
 <script>
 const F2=finish;finish=()=>{const was=done;F2();if(!was&&done&&lvl()&&result().includes("الأبيض"))dispatchEvent(new Event("chesswin"))};
 </script>
-<div class="ov" id="pf"><h2>البروفيل ديالك</h2><img id="pi" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;background:#222"><p><input id="pp" type="file" accept="image/*"></p><p><input id="pn" maxlength="20" placeholder="سميتك" style="font-size:1.2rem;padding:10px"></p><p id="pm"></p><button class="a" id="ps">حفظ</button><button class="a" id="pc">✕</button></div>
+<div class="ov" id="pf"><h2>البروفيل ديالك</h2><img id="pi" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;background:#222"><p><input id="pp" type="file" accept="image/*"></p><p><input id="pn" maxlength="20" placeholder="سميتك" style="font-size:1.2rem;padding:10px"></p><div id="lg"><p>باش ما يضيعش ليك البروفيل:</p><button class="a" id="lgg">الدخول بـ Google</button><button class="a" id="lgf" style="display:none">الدخول بـ Facebook</button></div><p id="pm"></p><button class="a" id="ps">حفظ</button><button class="a" id="pc">✕</button></div>
 <div class="ov" id="gl"><h2>🌍 الترتيب العالمي</h2><div id="gr"></div><button class="a" id="ge">✏️ البروفيل</button><button class="a" id="gc">✕</button></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,signInAnonymously,linkWithPopup,signInWithCredential,GoogleAuthProvider,FacebookAuthProvider}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,doc,getDoc,setDoc,updateDoc,increment,collection,query,orderBy,limit,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAAk99xNgPufjuCSNYoyjLKnk7ZBXK8mtc",authDomain:"anass-chess.firebaseapp.com",projectId:"anass-chess",storageBucket:"anass-chess.firebasestorage.app",messagingSenderId:"478262632175",appId:"1:478262632175:web:9c081206e26e6ae1ea051a"});
 const auth=getAuth(app),db=getFirestore(app),E=id=>document.getElementById(id),vis=(id,on)=>E(id).style.display=on?"block":"none";
 let ref,prof=null,photo="",loaded=false;
 const login=(async()=>{await auth.authStateReady();const u=auth.currentUser||(await signInAnonymously(auth)).user;ref=doc(db,"players",u.uid);prof=(await getDoc(ref)).data()||null;loaded=true})();
-function edit(){photo=prof?.photo||"";E("pn").value=prof?.name||"";E("pi").src=photo;E("pm").textContent="";vis("pf",true)}
+function edit(){E("lg").style.display=auth.currentUser.isAnonymous?"block":"none";photo=prof?.photo||"";E("pn").value=prof?.name||"";E("pi").src=photo;E("pm").textContent="";vis("pf",true)}
 login.then(()=>{if(!prof)edit()}).catch(e=>console.warn(e));
+const FB=false;if(FB)E("lgf").style.display="";
+async function social(P){if(!loaded){E("pm").textContent="تسنى شوية وعاود";return}
+try{try{await linkWithPopup(auth.currentUser,new P())}catch(e){if(e.code!="auth/credential-already-in-use")throw e;await signInWithCredential(auth,P.credentialFromError(e))}location.reload()}
+catch(e){console.warn(e);E("pm").textContent="ما دازش الدخول: "+e.code}}
+E("lgg").onclick=()=>social(GoogleAuthProvider);E("lgf").onclick=()=>social(FacebookAuthProvider);
 E("pp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await createImageBitmap(f),c=document.createElement("canvas"),s=Math.min(b.width,b.height);c.width=c.height=96;c.getContext("2d").drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,96,96);photo=c.toDataURL("image/jpeg",.7);E("pi").src=photo}catch(x){E("pm").textContent="هاد التصويرة ما خدماتش"}};
 E("ps").onclick=async()=>{const name=E("pn").value.trim().slice(0,20);if(!name){E("pm").textContent="كتب سميتك";return}E("pm").textContent="كنحفظ...";try{await login;const d={name,photo};if(prof)await updateDoc(ref,d);else await setDoc(ref,{...d,wins:0});prof={wins:0,...prof,...d};me=name;keep("me",me);vis("pf",false)}catch(x){console.warn(x);E("pm").textContent="ما تحفظش، تأكد من الأنترنيت وعاود"}};
 addEventListener("chesswin",async()=>{try{await login;if(prof){await updateDoc(ref,{wins:increment(1)});prof.wins++}}catch(x){console.warn(x)}});
