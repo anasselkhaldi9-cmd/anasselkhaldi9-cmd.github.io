@@ -311,14 +311,32 @@ window.PZ=PZ;
 })();
 </script>
 <script>
+function shareCard(title,sub){const c=document.createElement("canvas");c.width=1080;c.height=1920;const g=c.getContext("2d");
+g.fillStyle="#0b0b0b";g.fillRect(0,0,1080,1920);g.strokeStyle="#e6c158";g.lineWidth=20;g.strokeRect(40,40,1000,1840);g.textAlign="center";g.direction=lang=="ar"?"rtl":"ltr";
+const line=(t,y,size,color)=>{g.fillStyle=color;g.font="700 "+size+"px sans-serif";g.fillText(t,540,y,920)};
+line("♛",620,360,"#e6c158");line(tx("شطرنج","Chess","Ajedrez"),820,110,"#e6c158");line(title,1060,90,"#fff");line(sub,1190,60,"#ccc");
+line(tx("هل تستطيع التغلب علي؟","Can you beat me?","¿Puedes ganarme?"),1500,70,"#fff");line(location.host,1640,44,"#e6c158");
+c.toBlob(async b=>{const f=new File([b],"chess.png",{type:"image/png"});
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:location.origin});return}}catch(e){if(e.name=="AbortError")return}
+const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="chess.png";a.click()})}
+(()=>{const b=document.createElement("button");b.type="button";b.className="a";
+const label=()=>b.textContent=tx("📸 مشاركة صورة النتيجة","📸 Share result image","📸 Compartir imagen");label();
+b.onclick=()=>shareCard($("et").textContent,$("o").selectedOptions[0].textContent);$("cl").before(b);
+document.querySelectorAll("[data-l]").forEach(o=>o.addEventListener("click",label))})();
+</script>
+<script>
 (()=>{
 const CFG={apiKey:"AIzaSyAAk99xNgPufjuCSNYoyjLKnk7ZBXK8mtc",authDomain:"anass-chess.firebaseapp.com",projectId:"anass-chess",storageBucket:"anass-chess.firebasestorage.app",messagingSenderId:"478262632175",appId:"1:478262632175:web:0a0093c80561c902ea051a"};
 const el=(t,css,txt)=>{const e=document.createElement(t);e.style.cssText=css||"";if(txt)e.textContent=txt;return e};
 const BT="padding:10px 16px;margin:4px;border:0;border-radius:10px;background:#e6c158;color:#111;font:700 16px sans-serif";
 const btn=(t,f)=>{const x=el("button",BT,t);x.type="button";x.onclick=f;return x};
 const box=el("div","display:none;position:fixed;inset:0;z-index:10001;background:#0b0b0b;color:#fff;overflow:auto;padding:24px 12px;text-align:center");document.body.append(box);
-let db,uid,stop=null;
-const close=()=>{if(stop)stop();stop=null;box.style.display="none"};
+let db,uid,stop=null,unqueue=null;
+const leave=()=>{if(unqueue)unqueue();unqueue=null};
+const rankName=p=>p>=45?tx("أستاذ","Master","Maestro"):p>=15?tx("محترف","Pro","Experto"):tx("مبتدئ","Beginner","Principiante");
+const week=n=>{const d=new Date();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7-7*n);return d.toISOString().slice(0,10)};
+const players=n=>db.collection("weekly").doc(week(n)).collection("players");
+const close=()=>{leave();if(stop)stop();stop=null;box.style.display="none"};
 const open=t=>{if(stop)stop();stop=null;box.innerHTML="";box.style.display="block";box.append(btn("✕",close),el("h2","",t));const m=el("p","font-size:18px");box.append(m);return m};
 const script=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(Error(tx("تحتاج إلى اتصال بالإنترنت","Internet connection needed","Necesitas conexión a internet")))};document.head.append(s)});
 async function connect(){if(uid)return;const v="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
@@ -326,30 +344,49 @@ if(!window.firebase)await script(v+"app-compat.js");await script(v+"auth-compat.
 if(!firebase.apps.length)firebase.initializeApp(CFG);uid=(await firebase.auth().signInAnonymously()).user.uid;db=firebase.firestore()}
 const myName=()=>{let n="";try{n=localStorage.oname||""}catch(e){}if(!n){n=(prompt(tx("ما اسمك؟","Your name?","¿Tu nombre?"))||tx("لاعب","Player","Jugador")).slice(0,20);try{localStorage.oname=n}catch(e){}}return n};
 const guard=async(msg,f)=>{try{msg.textContent=tx("جار الاتصال...","Connecting...","Conectando...");await connect();msg.textContent="";await f()}catch(e){msg.textContent="⚠️ "+e.message}};
-function menu(){const m=open(tx("🌍 أونلاين","🌍 Online","🌍 En línea"));const inp=el("input","padding:10px;font-size:18px;width:130px;text-align:center");inp.placeholder=tx("الرمز","Code","Código");inp.inputMode="numeric";
-box.append(btn(tx("➕ إنشاء مباراة","➕ Create game","➕ Crear partida"),()=>guard(m,async()=>{const code=String(Math.floor(100000+Math.random()*900000));await db.collection("rooms").doc(code).set({w:uid,b:"",m:[],r:""});game(code)})),el("p","",tx("أو ادخل برمز صديقك:","Or join with your friend's code:","O entra con el código de tu amigo:")),inp,
-btn(tx("دخول","Join","Entrar"),()=>guard(m,async()=>{const code=inp.value.trim();if(!code)return;const ref=db.collection("rooms").doc(code),d=(await ref.get()).data();if(!d)throw Error(tx("الرمز غير صحيح","Wrong code","Código incorrecto"));
-if(d.w!=uid&&d.b!=uid){if(d.b)throw Error(tx("المباراة مكتملة","The game is full","La partida está llena"));await ref.update({b:uid})}game(code)})))}
+async function join(code){const ref=db.collection("rooms").doc(code),d=(await ref.get()).data();if(!d)throw Error(tx("الرمز غير صحيح","Wrong code","Código incorrecto"));
+if(d.w!=uid&&d.b!=uid){if(d.b)throw Error(tx("المباراة مكتملة","The game is full","La partida está llena"));await ref.update({b:uid})}game(code)}
+const newRoom=async()=>{const code=String(Math.floor(100000+Math.random()*900000));await db.collection("rooms").doc(code).set({w:uid,b:"",m:[],r:""});return code};
+async function quick(){const q=db.collection("queue").doc("open");
+const found=await db.runTransaction(async t=>{const w=(await t.get(q)).data();if(!w||w.by==uid||Date.now()-w.at>120000)return null;
+const ref=db.collection("rooms").doc(w.code),d=(await t.get(ref)).data();if(!d||d.b)return null;t.update(ref,{b:uid});t.delete(q);return w.code});
+if(found){game(found);return}
+const code=await newRoom();await q.set({code,by:uid,at:Date.now()});game(code);
+unqueue=()=>db.runTransaction(async t=>{const w=(await t.get(q)).data();if(w&&w.code==code)t.delete(q)}).catch(()=>{})}
+function menu(){leave();const m=open(tx("🌍 أونلاين","🌍 Online","🌍 En línea"));const inp=el("input","padding:10px;font-size:18px;width:130px;text-align:center");inp.placeholder=tx("الرمز","Code","Código");inp.inputMode="numeric";
+box.append(btn(tx("⚡ لعب سريع","⚡ Quick play","⚡ Partida rápida"),()=>guard(m,quick)),btn(tx("➕ إنشاء مباراة","➕ Create game","➕ Crear partida"),()=>guard(m,async()=>game(await newRoom()))),el("p","",tx("أو ادخل برمز صديقك:","Or join with your friend's code:","O entra con el código de tu amigo:")),inp,
+btn(tx("دخول","Join","Entrar"),()=>guard(m,async()=>{const code=inp.value.trim();if(code)await join(code)})))}
 function game(code){const msg=open(tx("الرمز: ","Code: ","Código: ")+code),g=el("div","direction:ltr;display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,460px);margin:auto");let d,s,from=-1,over=false;const ref=db.collection("rooms").doc(code);
-const giveUp=btn(tx("🏳️ استسلام","🏳️ Resign","🏳️ Rendirse"),()=>{if(d&&d.b&&!over&&confirm(tx("هل أنت متأكد؟","Are you sure?","¿Seguro?")))ref.update({r:uid}).catch(e=>msg.textContent="⚠️ "+e.message)});box.append(g,giveUp);
+const giveUp=btn(tx("🏳️ استسلام","🏳️ Resign","🏳️ Rendirse"),()=>{if(d&&d.b&&!over&&confirm(tx("هل أنت متأكد؟","Are you sure?","¿Seguro?")))ref.update({r:uid}).catch(e=>msg.textContent="⚠️ "+e.message)});const invite=btn(tx("🔗 دعوة صديق","🔗 Invite a friend","🔗 Invitar a un amigo"),async()=>{const url=location.origin+location.pathname+"?room="+code,text=tx("أتحداك في الشطرنج! ","I challenge you to chess! ","¡Te reto al ajedrez! ");
+try{if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e.name=="AbortError")return}window.open("https://wa.me/?text="+encodeURIComponent(text+url),"_blank")});
+const photo=btn(tx("📸 مشاركة صورة النتيجة","📸 Share result image","📸 Compartir imagen"),()=>shareCard(tx("فزت! 🎉","I won! 🎉","¡Gané! 🎉"),tx("مباراة أونلاين","Online game","Partida en línea")));photo.style.display="none";
+box.append(g,invite,photo,giveUp);
 const show=()=>{const me=d.w==uid?1:-1;g.innerHTML="";for(let k=0;k<64;k++){const i=me>0?k:63-k,p=s.b[i];
 const c=el("button",`aspect-ratio:1;border:0;padding:4%;min-width:0;background:${i==from?"#ffd66b":((i>>3)+i)%2?"#6f9a8d":"#f1e4c6"}`);
 if(p){c.innerHTML=svg(p);const v=c.firstChild;v.style.cssText="width:100%;height:100%";v.firstChild.style.cssText=col(p)>0?"fill:#fff;stroke:#222;stroke-width:40":"fill:#111"}
 c.onclick=()=>{if(over||!d.b||s.t!=me)return;if(col(p)==me){from=i;show();return}const l=legal(s).filter(m=>m.f==from&&m.to==i);from=-1;if(!l.length){show();return}
 const x=l[0];ref.update({m:[...d.m,x.f+"-"+x.to+"-"+(x.pr?"q":"")]}).catch(e=>msg.textContent="⚠️ "+e.message)};g.append(c)}};
 async function award(){let done="";try{done=localStorage["won"+code]}catch(e){}if(done)return;
-const r=db.collection("scores").doc(uid),o=(await r.get()).data();await r.set({name:myName(),pts:((o&&o.pts)||0)+3});try{localStorage["won"+code]=1}catch(e){}}
+const r=db.collection("scores").doc(uid),o=(await r.get()).data();await r.set({name:myName(),pts:((o&&o.pts)||0)+3});try{localStorage["won"+code]=1}catch(e){}
+const k=players(0).doc(uid),p=(await k.get()).data();await k.set({name:myName(),pts:((p&&p.pts)||0)+3})}
 stop=ref.onSnapshot(snap=>{d=snap.data();if(!d)return;s=init();for(const t of d.m){const [f,to,pr]=t.split("-"),x=legal(s).find(m=>m.f==+f&&m.to==+to&&(!pr||m.pr==pr));if(!x)break;s=play(s,x)}
 const me=d.w==uid?1:-1,none=!legal(s).length,mate=none&&check(s,s.t);over=!!d.r||none;from=-1;show();
-const won=d.r?d.r!=uid:mate&&s.t!=me;
+const won=d.r?d.r!=uid:mate&&s.t!=me;invite.style.display=d.b?"none":"";photo.style.display=over&&won?"":"none";if(d.b)unqueue=null;
 msg.textContent=!d.b?tx("أرسل الرمز لصديقك، في الانتظار...","Send the code to your friend, waiting...","Envía el código a tu amigo, esperando..."):over?(won?tx("🎉 فزت! +3","🎉 You won! +3","🎉 ¡Ganaste! +3"):d.r||mate?tx("خسرت","You lost","Perdiste"):tx("تعادل","Draw","Tablas")):s.t==me?tx("دورك","Your turn","Tu turno"):tx("دور الخصم","Opponent's turn","Turno del rival");
 if(over&&won)award().catch(e=>msg.textContent="⚠️ "+e.message)},e=>msg.textContent="⚠️ "+e.message)}
 function rank(){const m=open(tx("🏆 الترتيب العالمي","🏆 World ranking","🏆 Clasificación mundial"));guard(m,async()=>{const q=await db.collection("scores").orderBy("pts","desc").limit(20).get();let i=0;
-q.forEach(x=>{const v=x.data();box.append(el("p","font-size:18px",`${++i}. ${v.name} — ${v.pts}`))});if(!i)m.textContent=tx("لم يفز أحد بعد","No wins yet","Aún sin victorias")})}
+q.forEach(x=>{const v=x.data();box.append(el("p","font-size:18px",`${++i}. ${v.name} — ${v.pts} · ${rankName(v.pts)}`))});if(!i)m.textContent=tx("لم يفز أحد بعد","No wins yet","Aún sin victorias")})}
+function cup(){const m=open(tx("🏅 بطولة الأسبوع","🏅 Weekly tournament","🏅 Torneo semanal"));guard(m,async()=>{const last=await players(1).orderBy("pts","desc").limit(1).get();
+last.forEach(x=>box.append(el("p","font-size:20px;color:#e6c158",tx("🏆 بطل الأسبوع الماضي: ","🏆 Last week's champion: ","🏆 Campeón de la semana pasada: ")+x.data().name)));
+const q=await players(0).orderBy("pts","desc").limit(20).get();let i=0;
+q.forEach(x=>{const v=x.data();box.append(el("p","font-size:18px",`${++i}. ${v.name} — ${v.pts} · ${rankName(v.pts)}`))});if(!i)m.textContent=tx("لم يفز أحد هذا الأسبوع بعد","No wins this week yet","Aún sin victorias esta semana")})}
 const bar=el("div","display:flex;flex-wrap:wrap;justify-content:center");
-const items=[[()=>tx("📴 أوفلاين","📴 Offline","📴 Sin conexión"),()=>{close();document.getElementById("menu").style.display="none"}],[()=>tx("🌍 أونلاين","🌍 Online","🌍 En línea"),menu],[()=>tx("🏆 الترتيب العالمي","🏆 World ranking","🏆 Clasificación mundial"),rank]].map(([t,f])=>{const x=btn(t(),f);bar.append(x);return[x,t]});
+const items=[[()=>tx("📴 أوفلاين","📴 Offline","📴 Sin conexión"),()=>{close();document.getElementById("menu").style.display="none"}],[()=>tx("🌍 أونلاين","🌍 Online","🌍 En línea"),menu],[()=>tx("🏆 الترتيب العالمي","🏆 World ranking","🏆 Clasificación mundial"),rank],[()=>tx("🏅 بطولة الأسبوع","🏅 Weekly tournament","🏅 Torneo semanal"),cup]].map(([t,f])=>{const x=btn(t(),f);bar.append(x);return[x,t]});
 document.querySelectorAll("[data-l]").forEach(o=>o.addEventListener("click",()=>items.forEach(([x,t])=>x.textContent=t())));
 document.getElementById("b").before(bar);
+const invited=new URLSearchParams(location.search).get("room");
+if(/^\d{6}$/.test(invited||"")){history.replaceState(history.state,"",location.pathname);const m=open(tx("🌍 أونلاين","🌍 Online","🌍 En línea"));guard(m,()=>join(invited))}
 })();
 </script>
+<script>(()=>{const a=()=>{for(const [i,v] of [["o",tx("نوع اللعب","Game mode","Modo de juego")],["tm",tx("الوقت","Time","Tiempo")],["u",tx("تراجع","Undo","Deshacer")]])$(i).setAttribute("aria-label",v)};a();document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",a))})();</script>
 </body></html>

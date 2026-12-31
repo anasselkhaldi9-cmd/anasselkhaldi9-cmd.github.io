@@ -19,5 +19,18 @@ service cloud.firestore {
       allow update: if request.auth.uid == uid && request.resource.data.pts == resource.data.pts + 3
         && request.resource.data.name is string && request.resource.data.name.size() <= 20;
     }
+    match /weekly/{week}/players/{uid} {
+      allow read: if request.auth != null;
+      allow create: if request.auth.uid == uid && request.resource.data.pts == 3
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20;
+      allow update: if request.auth.uid == uid && request.resource.data.pts == resource.data.pts + 3
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20;
+    }
+    match /queue/{id} {
+      allow get, delete: if request.auth != null;
+      allow create, update: if request.auth != null && request.resource.data.by == request.auth.uid
+        && request.resource.data.keys().hasOnly(['code','by','at'])
+        && request.resource.data.code is string && request.resource.data.code.size() == 6;
+    }
   }
 }
